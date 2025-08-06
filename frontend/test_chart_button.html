@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Chart Button</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.min.js"></script>
+    <script src="js/api-client.js"></script>
+</head>
+<body>
+    <h1>Chart Button Test</h1>
+    
+    <button id="chartBtn">Show Charts</button>
+    
+    <div id="chartContainer" style="display: none; margin-top: 20px; padding: 20px; background: #f0f0f0;">
+        <h3>Chart Container</h3>
+        <p>This should appear when you click the button!</p>
+        
+        <div style="margin: 20px 0;">
+            <select id="chartType">
+                <option value="pie">Pie Chart</option>
+                <option value="bar">Bar Chart</option>
+                <option value="doughnut">Doughnut Chart</option>
+            </select>
+            
+            <select id="costType">
+                <option value="total">Total Cost</option>
+                <option value="materials">Materials</option>
+                <option value="labor">Labor</option>
+            </select>
+            
+            <select id="groupBy">
+                <option value="category">Category</option>
+                <option value="subcategory">Subcategory</option>
+            </select>
+            
+            <button id="testChart">Test Chart API</button>
+        </div>
+        
+        <div style="position: relative; height: 400px; width: 100%;">
+            <canvas id="costChart"></canvas>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded');
+            
+            const chartBtn = document.getElementById('chartBtn');
+            const chartContainer = document.getElementById('chartContainer');
+            const testChart = document.getElementById('testChart');
+            const chartType = document.getElementById('chartType');
+            const costType = document.getElementById('costType');
+            const groupBy = document.getElementById('groupBy');
+            const costChart = document.getElementById('costChart');
+            
+            console.log('Elements found:', {
+                chartBtn: !!chartBtn,
+                chartContainer: !!chartContainer,
+                testChart: !!testChart
+            });
+            
+            let chartInstance = null;
+            
+            // Test data
+            const testData = [
+                {
+                    'Account No.': '221.1',
+                    'Item': 'Reactor Vessel',
+                    'Materials': 1000000,
+                    'Labor': 500000,
+                    'Total': 1500000,
+                    'Category': 'Reactor Plant Equipment',
+                    'Subcategory': 'Primary System'
+                },
+                {
+                    'Account No.': '231.1',
+                    'Item': 'Turbine',
+                    'Materials': 600000,
+                    'Labor': 300000,
+                    'Total': 900000,
+                    'Category': 'Turbine Plant Equipment',
+                    'Subcategory': 'Main Turbine'
+                }
+            ];
+            
+            chartBtn.addEventListener('click', function() {
+                console.log('Chart button clicked!');
+                console.log('Current display:', chartContainer.style.display);
+                
+                if (chartContainer.style.display === 'none' || chartContainer.style.display === '') {
+                    console.log('Showing chart container...');
+                    chartContainer.style.display = 'block';
+                    chartBtn.textContent = 'Hide Charts';
+                } else {
+                    console.log('Hiding chart container...');
+                    chartContainer.style.display = 'none';
+                    chartBtn.textContent = 'Show Charts';
+                }
+            });
+            
+            testChart.addEventListener('click', async function() {
+                console.log('Testing chart API...');
+                
+                try {
+                    const accertAPI = new AccertPlusAPI();
+                    
+                    const result = await accertAPI.generateChartData(
+                        testData,
+                        chartType.value,
+                        costType.value,
+                        groupBy.value
+                    );
+                    
+                    console.log('API result:', result);
+                    
+                    if (result.status === 'success') {
+                        const chartData = result.chart_data;
+                        
+                        // Destroy existing chart
+                        if (chartInstance) {
+                            chartInstance.destroy();
+                        }
+                        
+                        // Create new chart
+                        const ctx = costChart.getContext('2d');
+                        chartInstance = new Chart(ctx, {
+                            type: chartType.value === 'doughnut' ? 'doughnut' : chartType.value,
+                            data: {
+                                labels: chartData.labels,
+                                datasets: [{
+                                    data: chartData.data,
+                                    backgroundColor: chartData.colors || [
+                                        '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0'
+                                    ],
+                                    borderWidth: 2,
+                                    borderColor: '#fff'
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: {
+                                    legend: {
+                                        position: 'right'
+                                    }
+                                }
+                            }
+                        });
+                        
+                        console.log('Chart created successfully!');
+                    } else {
+                        console.error('API error:', result);
+                    }
+                } catch (error) {
+                    console.error('Error creating chart:', error);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

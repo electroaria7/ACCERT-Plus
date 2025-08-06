@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!--
+    Author: Daeho Chang
+    Organization: Argonne National Laboratory
+    Created: July 30, 2025
+    Description: Integrated ACCERT Analyzer - Simplified with Backend API
+    -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" 
+          content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' http://localhost:8000;">
+    <title>ACCERT-Plus: Integrated ACCERT Analyzer</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.min.js" 
+            crossorigin="anonymous"></script>
+    <script src="js/api-client.js"></script>
+    
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            padding: 20px;
+            background-color: #f4f7f9;
+            color: #333;
+        }
+        .header-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            gap: 20px;
+        }
+        .header-logo {
+            height: 60px;
+            width: auto;
+        }
+        .header-text {
+            flex: 1;
+        }
+        .header-title {
+            color: #2c3e50;
+            margin: 0;
+            font-size: 28px;
+            font-weight: 600;
+        }
+        .header-credit {
+            color: #7f8c8d;
+            margin: 5px 0 0 0;
+            font-size: 14px;
+            font-style: italic;
+        }
+        .navigation-links {
+            display: flex;
+            align-items: center;
+        }
+        .nav-link {
+            background: #9b59b6;
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 2px solid #9b59b6;
+        }
+        .nav-link:hover {
+            background: white;
+            color: #9b59b6;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(155, 89, 182, 0.3);
+        }
+        .file-input-container {
+            margin-bottom: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #9b59b6;
+        }
+        .file-input-container input[type="file"] {
+            margin-right: 10px;
+            padding: 8px;
+            border: 2px dashed #bdc3c7;
+            border-radius: 6px;
+            background: #f8f9fa;
+        }
+        .file-input-container input[type="file"]:hover {
+            border-color: #9b59b6;
+            background: #f4ecf7;
+        }
+        .loading-indicator {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            margin-left: 15px;
+            color: #9b59b6;
+        }
+        .loading-indicator.active {
+            display: flex;
+        }
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f4ecf7;
+            border-top: 2px solid #9b59b6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .output-selector {
+            margin-bottom: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #16a085;
+        }
+        .output-selector label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        .output-selector input[type="number"] {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            width: 150px;
+            margin-right: 10px;
+        }
+        .detected-output {
+            margin-top: 10px;
+            padding: 10px;
+            background: #d4f1f4;
+            border-radius: 5px;
+            border-left: 3px solid #16a085;
+            font-style: italic;
+        }
+        .metrics-summary {
+            display: grid;
+            grid-template-columns: 600px 1fr 1fr 1fr;
+            grid-template-rows: auto auto;
+            gap: 15px;
+            margin-bottom: 20px;
+            align-items: stretch;
+        }
+        .metric-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .total-cost-card {
+            grid-row: 1 / 3 !important;
+            grid-column: 1 / 2 !important;
+            border: 3px solid #9b59b6 !important;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%) !important;
+            box-shadow: 0 4px 20px rgba(155, 89, 182, 0.2) !important;
+            padding: 40px 30px !important;
+            min-height: 250px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: center !important;
+        }
+        .total-cost-card .metric-value {
+            font-size: 3.5em !important;
+            color: #8e44ad !important;
+            margin-bottom: 20px !important;
+            line-height: 1 !important;
+        }
+        .total-cost-card .metric-label {
+            font-size: 1.2em !important;
+            color: #34495e !important;
+            font-weight: 700 !important;
+        }
+        .metric-value {
+            font-size: 2.2em;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-feature-settings: 'tnum' 1;
+            letter-spacing: -0.5px;
+        }
+        .metric-label {
+            color: #7f8c8d;
+            font-size: 0.85em;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        #controls-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        #searchInput {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            width: 300px;
+            font-size: 16px;
+        }
+        #downloadBtn, #groupBtn, #hierarchicalGroupBtn, #chartBtn, #loadDataBtn, #printPdfBtn, #leafToggleBtn {
+            background: #2c3e50;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            padding: 10px 18px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-left: 12px;
+            transition: background 0.2s;
+        }
+        #downloadBtn:hover, #groupBtn:hover, #hierarchicalGroupBtn:hover, #chartBtn:hover, #loadDataBtn:hover, #printPdfBtn:hover, #leafToggleBtn:hover {
+            background: #34495e;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #fff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            table-layout: auto;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        th, td {
+            padding: 14px 16px;
+            text-align: left;
+            border-bottom: 1px solid #e8e9ea;
+            white-space: normal;
+            overflow-wrap: break-word;
+            max-width: 220px;
+            vertical-align: middle;
+        }
+        thead th {
+            background-color: #34495e;
+            color: #ffffff;
+            cursor: pointer;
+            position: relative;
+        }
+        tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        tbody tr:hover {
+            background-color: #f4ecf7;
+            transform: scale(1.001);
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            display: none;
+        }
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-container">
+        <img src="argonne logo.png" alt="Argonne National Laboratory" class="header-logo">
+        <div class="header-text">
+            <h1 class="header-title">Integrated ACCERT Analyzer - ACCERT-Plus (Backend-Powered)</h1>
+            <p class="header-credit">Developed by Daeho Chang, Argonne National Laboratory</p>
+        </div>
+        <div class="navigation-links">
+            <a href="index.html" class="nav-link">← Back to Portal</a>
+        </div>
+    </div>
+    
+    <div class="file-input-container">
+        <input type="file" id="fileInput" accept=".csv,.txt" />
+        <button id="loadDataBtn">Load ACCERT Data</button>
+        <span id="fileStatus">Please select an ACCERT file to load data</span>
+        <div class="loading-indicator" id="loadingIndicator">
+            <div class="spinner"></div>
+            <span>Processing ACCERT file with backend...</span>
+        </div>
+    </div>
+
+    <div class="output-selector" id="outputSelector" style="display: none;">
+        <label for="electricalOutput">Electrical Output (MW):</label>
+        <input type="number" id="electricalOutput" value="1000" min="1" step="1">
+        <button id="updateMetricsBtn">Update Metrics</button>
+        
+        <div class="detected-output" id="detectedOutput" style="display: none;">
+            <strong>Auto-detected from file:</strong> <span id="detectedOutputText"></span>
+        </div>
+    </div>
+
+    <div class="error-message" id="errorMessage"></div>
+    <div class="success-message" id="successMessage"></div>
+
+    <!-- All Metrics in One Grid -->
+    <div class="metrics-summary" id="metricsSummary" style="display: none;">
+        <!-- Total Cost Card - Takes up 2 rows on the left -->
+        <div class="metric-card total-cost-card">
+            <div class="metric-value" id="totalCost">$0</div>
+            <div class="metric-label">Total Cost</div>
+        </div>
+        
+        <!-- First Row Right Side -->
+        <div class="metric-card">
+            <div class="metric-value" id="totalMaterials">$0</div>
+            <div class="metric-label">Total Materials</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-value" id="totalLabor">$0</div>
+            <div class="metric-label">Total Labor</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-value" id="itemCount">0</div>
+            <div class="metric-label">Number of Items</div>
+        </div>
+        
+        <!-- Second Row Right Side -->
+        <div class="metric-card">
+            <div class="metric-value" id="electricalOutputDisplay">1000 MW</div>
+            <div class="metric-label">Electrical Output</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-value" id="thermalOutput">N/A</div>
+            <div class="metric-label">Thermal Output</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-value" id="costPerKW">$0/kW</div>
+            <div class="metric-label">Cost per kW</div>
+        </div>
+    </div>
+
+    <div id="controls-container">
+        <div id="search-container">
+            <input type="text" id="searchInput" placeholder="Search table...">
+        </div>
+        <div>
+            <button id="groupBtn">Group by Category</button>
+            <button id="hierarchicalGroupBtn">Hierarchical Group</button>
+            <button id="chartBtn">Show Charts</button>
+            <button id="leafToggleBtn">Use Leaf Accounts Only</button>
+            <button id="downloadBtn">Download as CSV</button>
+            <button id="printPdfBtn">Print to PDF</button>
+        </div>
+    </div>
+
+    <table id="dataTable">
+        <thead></thead>
+        <tbody></tbody>
+    </table>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM elements
+            const fileInput = document.getElementById('fileInput');
+            const loadDataBtn = document.getElementById('loadDataBtn');
+            const fileStatus = document.getElementById('fileStatus');
+            const searchInput = document.getElementById('searchInput');
+            const dataTable = document.getElementById('dataTable');
+            const tableHead = dataTable.querySelector('thead');
+            const tableBody = dataTable.querySelector('tbody');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const printPdfBtn = document.getElementById('printPdfBtn');
+            const groupBtn = document.getElementById('groupBtn');
+            const hierarchicalGroupBtn = document.getElementById('hierarchicalGroupBtn');
+            const chartBtn = document.getElementById('chartBtn');
+            const leafToggleBtn = document.getElementById('leafToggleBtn');
+            const metricsSummary = document.getElementById('metricsSummary');
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            const errorMessage = document.getElementById('errorMessage');
+            const successMessage = document.getElementById('successMessage');
+            const outputSelector = document.getElementById('outputSelector');
+            const electricalOutputInput = document.getElementById('electricalOutput');
+            const updateMetricsBtn = document.getElementById('updateMetricsBtn');
+            const detectedOutput = document.getElementById('detectedOutput');
+            const detectedOutputText = document.getElementById('detectedOutputText');
+
+            // State variables
+            let tableData = [];
+            let filteredData = [];
+            let groupedData = {};
+            let hierarchicalData = {};
+            let useLeafAccountsOnly = true;
+            let isGrouped = false;
+            let isHierarchical = false;
+            let currentElectricalOutput = 1000;
+            let detectedPowerOutput = null;
+
+            // Initialize API client
+            const accertAPI = new AccertPlusAPI();
+
+            // Utility functions
+            function showError(message) {
+                errorMessage.textContent = message;
+                errorMessage.style.display = 'block';
+                successMessage.style.display = 'none';
+                setTimeout(() => {
+                    errorMessage.style.display = 'none';
+                }, 5000);
+            }
+
+            function showSuccess(message) {
+                successMessage.textContent = message;
+                successMessage.style.display = 'block';
+                errorMessage.style.display = 'none';
+                setTimeout(() => {
+                    successMessage.style.display = 'none';
+                }, 3000);
+            }
+
+            function showLoading(show = true) {
+                if (show) {
+                    loadingIndicator.classList.add('active');
+                    loadDataBtn.disabled = true;
+                } else {
+                    loadingIndicator.classList.remove('active');
+                    loadDataBtn.disabled = false;
+                }
+            }
+
+            // Load data from ACCERT file using backend API
+            loadDataBtn.addEventListener('click', async function() {
+                const file = fileInput.files[0];
+                
+                if (!file) {
+                    showError('Please select an ACCERT file first.');
+                    return;
+                }
+
+                try {
+                    showLoading(true);
+                    fileStatus.textContent = 'Processing...';
+
+                    // Process ACCERT file using backend API
+                    const result = await accertAPI.processACCERT(file);
+                    
+                    if (result.status === 'success') {
+                        tableData = result.data;
+                        filteredData = [...tableData];
+                        
+                        // Check if power output was detected
+                        if (result.detected_power_output) {
+                            detectedPowerOutput = result.detected_power_output;
+                            detectedOutputText.textContent = `${detectedPowerOutput} MW`;
+                            detectedOutput.style.display = 'block';
+                            electricalOutputInput.value = detectedPowerOutput;
+                            currentElectricalOutput = detectedPowerOutput;
+                        }
+                        
+                        // Update UI
+                        await updateMetrics();
+                        renderTableHeaders();
+                        renderTable(filteredData);
+                        
+                        showSuccess(`Successfully loaded ${tableData.length} items from ${file.name}`);
+                        fileStatus.textContent = `✅ Successfully loaded ${tableData.length} items`;
+                        metricsSummary.style.display = 'grid';
+                        outputSelector.style.display = 'block';
+                    } else {
+                        throw new Error('Failed to process ACCERT file');
+                    }
+
+                } catch (error) {
+                    console.error('Error loading ACCERT file:', error);
+                    showError(`Error loading file: ${error.message}`);
+                    fileStatus.textContent = `❌ Error loading file`;
+                } finally {
+                    showLoading(false);
+                }
+            });
+
+            // Update metrics when electrical output changes
+            updateMetricsBtn.addEventListener('click', async function() {
+                const newOutput = parseInt(electricalOutputInput.value);
+                if (newOutput > 0) {
+                    currentElectricalOutput = newOutput;
+                    await updateMetrics();
+                    showSuccess('Metrics updated with new electrical output');
+                } else {
+                    showError('Please enter a valid electrical output (MW)');
+                }
+            });
+
+            // Update metrics using backend API
+            async function updateMetrics() {
+                try {
+                    const result = await accertAPI.calculateMetrics(
+                        tableData,
+                        useLeafAccountsOnly,
+                        currentElectricalOutput,
+                        null // No thermal output for generic ACCERT files
+                    );
+                    
+                    if (result.status === 'success') {
+                        const metrics = result.metrics;
+                        
+                        document.getElementById('totalCost').textContent = AccertUtils.formatValue(metrics.total_cost);
+                        document.getElementById('totalMaterials').textContent = AccertUtils.formatValue(metrics.total_materials);
+                        document.getElementById('totalLabor').textContent = AccertUtils.formatValue(metrics.total_labor);
+                        document.getElementById('itemCount').textContent = useLeafAccountsOnly ? 
+                            `${metrics.accounts_used} cost items (${metrics.item_count} total)` : 
+                            `${metrics.item_count} accounts (including parents)`;
+                        document.getElementById('electricalOutputDisplay').textContent = `${currentElectricalOutput} MW`;
+                        document.getElementById('costPerKW').textContent = metrics.cost_per_kw_text;
+                    }
+                } catch (error) {
+                    console.error('Error updating metrics:', error);
+                    showError('Error calculating metrics');
+                }
+            }
+
+            // Render table headers
+            function renderTableHeaders() {
+                tableHead.innerHTML = '';
+                const headerRow = document.createElement('tr');
+                
+                const headers = ['Level', 'Account No.', 'Item', 'Materials', 'Labor', 'Total', 'Materials %', 'Labor %', 'Total %', 'Category', 'Subcategory'];
+                
+                headers.forEach((header, index) => {
+                    const th = document.createElement('th');
+                    th.textContent = header;
+                    th.onclick = () => sortTable(index);
+                    headerRow.appendChild(th);
+                });
+                
+                tableHead.appendChild(headerRow);
+            }
+
+            // Simple table rendering (backend handles calculations)
+            function renderTable(data) {
+                tableBody.innerHTML = '';
+                
+                data.forEach(row => {
+                    const tr = document.createElement('tr');
+                    
+                    // Level
+                    const levelCell = document.createElement('td');
+                    levelCell.textContent = row['Level'] || '';
+                    tr.appendChild(levelCell);
+                    
+                    // Account No.
+                    const accountCell = document.createElement('td');
+                    accountCell.textContent = row['Account No.'];
+                    tr.appendChild(accountCell);
+                    
+                    // Item
+                    const itemCell = document.createElement('td');
+                    itemCell.textContent = row['Item'];
+                    tr.appendChild(itemCell);
+                    
+                    // Materials
+                    const materialsCell = document.createElement('td');
+                    materialsCell.textContent = AccertUtils.formatValue(row['Materials']);
+                    tr.appendChild(materialsCell);
+                    
+                    // Labor
+                    const laborCell = document.createElement('td');
+                    laborCell.textContent = AccertUtils.formatValue(row['Labor']);
+                    tr.appendChild(laborCell);
+                    
+                    // Total
+                    const totalCell = document.createElement('td');
+                    totalCell.textContent = AccertUtils.formatValue(row['Total']);
+                    tr.appendChild(totalCell);
+                    
+                    // Percentages (placeholders for now)
+                    const materialsPercentCell = document.createElement('td');
+                    materialsPercentCell.textContent = '-';
+                    tr.appendChild(materialsPercentCell);
+                    
+                    const laborPercentCell = document.createElement('td');
+                    laborPercentCell.textContent = '-';
+                    tr.appendChild(laborPercentCell);
+                    
+                    const totalPercentCell = document.createElement('td');
+                    totalPercentCell.textContent = '-';
+                    tr.appendChild(totalPercentCell);
+                    
+                    // Category
+                    const categoryCell = document.createElement('td');
+                    categoryCell.textContent = row['Category'];
+                    tr.appendChild(categoryCell);
+                    
+                    // Subcategory
+                    const subcategoryCell = document.createElement('td');
+                    subcategoryCell.textContent = row['Subcategory'];
+                    tr.appendChild(subcategoryCell);
+                    
+                    tableBody.appendChild(tr);
+                });
+            }
+
+            // Simple sorting (client-side for now)
+            function sortTable(columnIndex) {
+                const headers = ['Level', 'Account No.', 'Item', 'Materials', 'Labor', 'Total', 'Materials %', 'Labor %', 'Total %', 'Category', 'Subcategory'];
+                const columnName = headers[columnIndex];
+                
+                filteredData.sort((a, b) => {
+                    const aVal = a[columnName] || '';
+                    const bVal = b[columnName] || '';
+                    
+                    if (typeof aVal === 'number' && typeof bVal === 'number') {
+                        return aVal - bVal;
+                    } else {
+                        return String(aVal).localeCompare(String(bVal));
+                    }
+                });
+                
+                renderTable(filteredData);
+            }
+
+            // Search functionality
+            searchInput.addEventListener('input', function() {
+                const searchTerm = searchInput.value.toLowerCase();
+                
+                filteredData = tableData.filter(row => {
+                    return Object.values(row).some(value => 
+                        String(value).toLowerCase().includes(searchTerm)
+                    );
+                });
+                
+                renderTable(filteredData);
+            });
+
+            // Leaf toggle functionality
+            leafToggleBtn.addEventListener('click', async function() {
+                useLeafAccountsOnly = !useLeafAccountsOnly;
+                leafToggleBtn.classList.toggle('active');
+                
+                if (tableData.length > 0) {
+                    await updateMetrics();
+                }
+            });
+
+            // Other button functionalities (simplified for demo)
+            groupBtn.addEventListener('click', function() {
+                alert('Grouping functionality will be implemented with backend API calls');
+            });
+
+            hierarchicalGroupBtn.addEventListener('click', function() {
+                alert('Hierarchical grouping functionality will be implemented with backend API calls');
+            });
+
+            chartBtn.addEventListener('click', function() {
+                alert('Chart functionality will be implemented in the full version');
+            });
+
+            // Download functionality
+            downloadBtn.addEventListener('click', function() {
+                if (filteredData.length === 0) return;
+                
+                const headers = ['Account No.', 'Item', 'Materials', 'Labor', 'Total', 'Category', 'Subcategory'];
+                const csvContent = [
+                    headers.join(','),
+                    ...filteredData.map(row => {
+                        const values = headers.map(header => {
+                            let value = row[header] || '';
+                            if (typeof value === 'string' && (value.includes(',') || value.includes('"') || value.includes('\n'))) {
+                                value = '"' + value.replace(/"/g, '""') + '"';
+                            }
+                            return value;
+                        });
+                        return values.join(',');
+                    })
+                ].join('\n');
+                
+                const blob = new Blob([csvContent], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'accert_cost_data.csv';
+                a.click();
+                window.URL.revokeObjectURL(url);
+            });
+
+            // Print functionality
+            printPdfBtn.addEventListener('click', function() {
+                window.print();
+            });
+        });
+    </script>
+</body>
+</html>

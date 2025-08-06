@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug MSBR Charts</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.min.js"></script>
+    <script src="js/api-client.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .active {
+            background: #28a745 !important;
+        }
+        #chartContainer {
+            border: 2px dashed #007bff;
+            padding: 20px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔧 Debug MSBR Charts</h1>
+    
+    <div class="section">
+        <h3>Step 1: Load Test Data</h3>
+        <button id="loadTestData">Load Test Data</button>
+        <span id="dataStatus">No data loaded</span>
+    </div>
+    
+    <div class="section">
+        <h3>Step 2: Chart Controls</h3>
+        <button id="chartBtn">Show Charts</button>
+        <button id="testAPI">Test API Directly</button>
+        <div id="chartContainer" style="display: none;">
+            <h4>📊 Chart Container</h4>
+            <p>This container should appear when you click "Show Charts"</p>
+            
+            <div style="margin: 20px 0;">
+                <select id="chartType">
+                    <option value="pie">Pie Chart</option>
+                    <option value="bar">Bar Chart</option>
+                    <option value="doughnut">Doughnut Chart</option>
+                </select>
+                
+                <select id="costType">
+                    <option value="total">Total Cost</option>
+                    <option value="materials">Materials</option>
+                    <option value="labor">Labor</option>
+                </select>
+                
+                <select id="groupBy">
+                    <option value="category">Category</option>
+                    <option value="subcategory">Subcategory</option>
+                </select>
+                
+                <button id="createChart">Create Chart</button>
+            </div>
+            
+            <div style="position: relative; height: 400px; width: 100%; background: #f9f9f9; border: 1px solid #ddd;">
+                <canvas id="costChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h3>🔍 Debug Info</h3>
+        <div id="debugInfo">
+            <p>Open browser console (F12) to see detailed logs</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🔧 Debug MSBR Charts - DOM Loaded');
+            
+            // Elements
+            const loadTestData = document.getElementById('loadTestData');
+            const dataStatus = document.getElementById('dataStatus');
+            const chartBtn = document.getElementById('chartBtn');
+            const testAPI = document.getElementById('testAPI');
+            const chartContainer = document.getElementById('chartContainer');
+            const chartType = document.getElementById('chartType');
+            const costType = document.getElementById('costType');
+            const groupBy = document.getElementById('groupBy');
+            const createChart = document.getElementById('createChart');
+            const costChart = document.getElementById('costChart');
+            const debugInfo = document.getElementById('debugInfo');
+            
+            // State
+            let tableData = [];
+            let chartInstance = null;
+            const accertAPI = new AccertPlusAPI();
+            
+            // Test data
+            const testData = [
+                {
+                    'Account No.': '221.1',
+                    'Item': 'Reactor Vessel',
+                    'Materials': 1500000,
+                    'Labor': 750000,
+                    'Total': 2250000,
+                    'Category': 'Reactor Plant Equipment',
+                    'Subcategory': 'Primary System'
+                },
+                {
+                    'Account No.': '221.2',
+                    'Item': 'Steam Generator',
+                    'Materials': 1200000,
+                    'Labor': 600000,
+                    'Total': 1800000,
+                    'Category': 'Reactor Plant Equipment',
+                    'Subcategory': 'Steam System'
+                },
+                {
+                    'Account No.': '231.1',
+                    'Item': 'Turbine',
+                    'Materials': 800000,
+                    'Labor': 400000,
+                    'Total': 1200000,
+                    'Category': 'Turbine Plant Equipment',
+                    'Subcategory': 'Main Turbine'
+                }
+            ];
+            
+            function updateDebugInfo(message) {
+                const timestamp = new Date().toLocaleTimeString();
+                debugInfo.innerHTML += `<p>[${timestamp}] ${message}</p>`;
+                console.log(`🔧 ${message}`);
+            }
+            
+            // Load test data
+            loadTestData.addEventListener('click', function() {
+                tableData = [...testData];
+                dataStatus.textContent = `✅ Loaded ${tableData.length} test items`;
+                loadTestData.classList.add('active');
+                updateDebugInfo(`Loaded ${tableData.length} test data items`);
+            });
+            
+            // Chart button toggle
+            chartBtn.addEventListener('click', function() {
+                updateDebugInfo(`Chart button clicked! Container display: ${chartContainer.style.display}`);
+                updateDebugInfo(`Table data length: ${tableData.length}`);
+                
+                if (chartContainer.style.display === 'none' || chartContainer.style.display === '') {
+                    updateDebugInfo('Showing chart container...');
+                    chartContainer.style.display = 'block';
+                    chartBtn.textContent = 'Hide Charts';
+                    chartBtn.classList.add('active');
+                    
+                    if (tableData.length === 0) {
+                        updateDebugInfo('⚠️ No data available - load test data first!');
+                    }
+                } else {
+                    updateDebugInfo('Hiding chart container...');
+                    chartContainer.style.display = 'none';
+                    chartBtn.textContent = 'Show Charts';
+                    chartBtn.classList.remove('active');
+                }
+            });
+            
+            // Test API directly
+            testAPI.addEventListener('click', async function() {
+                updateDebugInfo('Testing API directly...');
+                
+                if (tableData.length === 0) {
+                    updateDebugInfo('❌ No data loaded - loading test data first');
+                    tableData = [...testData];
+                }
+                
+                try {
+                    const result = await accertAPI.generateChartData(
+                        tableData,
+                        'pie',
+                        'total',
+                        'category'
+                    );
+                    
+                    updateDebugInfo(`✅ API Response: ${JSON.stringify(result, null, 2)}`);
+                } catch (error) {
+                    updateDebugInfo(`❌ API Error: ${error.message}`);
+                }
+            });
+            
+            // Create chart
+            createChart.addEventListener('click', async function() {
+                updateDebugInfo('Creating chart...');
+                
+                if (tableData.length === 0) {
+                    updateDebugInfo('❌ No data available for chart');
+                    return;
+                }
+                
+                try {
+                    const result = await accertAPI.generateChartData(
+                        tableData,
+                        chartType.value,
+                        costType.value,
+                        groupBy.value
+                    );
+                    
+                    updateDebugInfo(`Chart API result: ${JSON.stringify(result.chart_data)}`);
+                    
+                    if (result.status === 'success') {
+                        const chartData = result.chart_data;
+                        
+                        // Destroy existing chart
+                        if (chartInstance) {
+                            chartInstance.destroy();
+                        }
+                        
+                        // Create new chart
+                        const ctx = costChart.getContext('2d');
+                        chartInstance = new Chart(ctx, {
+                            type: chartType.value === 'doughnut' ? 'doughnut' : chartType.value,
+                            data: {
+                                labels: chartData.labels,
+                                datasets: [{
+                                    data: chartData.data,
+                                    backgroundColor: chartData.colors || [
+                                        '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', 
+                                        '#9966FF', '#FF9F40'
+                                    ],
+                                    borderWidth: 2,
+                                    borderColor: '#fff'
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: {
+                                    legend: {
+                                        position: 'bottom'
+                                    }
+                                }
+                            }
+                        });
+                        
+                        updateDebugInfo('✅ Chart created successfully!');
+                    }
+                } catch (error) {
+                    updateDebugInfo(`❌ Chart creation error: ${error.message}`);
+                }
+            });
+            
+            updateDebugInfo('Debug page initialized - ready for testing!');
+        });
+    </script>
+</body>
+</html>
