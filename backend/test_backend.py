@@ -12,9 +12,7 @@ import os
 # Add the backend directory to the Python path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from utils import format_value, categorize_account
-from data_processor import CSVProcessor, validate_file_content
-from calculation_engine import CostCalculator
+from common.core import format_value, categorize_account, CSVProcessor, validate_file_content, CostCalculator
 
 
 def test_utilities():

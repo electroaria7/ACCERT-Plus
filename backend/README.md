@@ -64,13 +64,13 @@ The API will be available at:
 
 ```
 backend/
-├── __init__.py           # Package initialization
-├── api_server.py         # FastAPI application and routes
-├── utils.py              # Utility functions (formatting, categorization)
-├── data_processor.py     # CSV and ACCERT file processing
-├── calculation_engine.py # Cost calculations and data structuring
-├── requirements.txt      # Python dependencies
-└── README.md            # This file
+├── __init__.py               # Package init
+├── api_server.py             # FastAPI application and routes
+├── common/
+│   ├── __init__.py           # Exports from core
+│   └── core.py               # Consolidated utilities, processors, calculators
+├── requirements.txt          # Python dependencies
+└── README.md                 # This file
 ```
 
 ## Frontend Integration
@@ -81,7 +81,7 @@ The simplified frontend HTML files use the `AccertPlusAPI` client class to commu
 
 To add new functionality:
 
-1. Add business logic to the appropriate module (utils, data_processor, calculation_engine)
+1. Add business logic to `common/core.py` (or a new module under `common/`)
 2. Create API endpoints in `api_server.py`
 3. Update the frontend `api-client.js` if needed
 4. Test the integration

@@ -3,7 +3,7 @@
 Test CSV processing with dash values
 """
 
-from data_processor import CSVProcessor
+from common.core import CSVProcessor
 
 def test_safe_float():
     """Test the safe_float function with various inputs"""

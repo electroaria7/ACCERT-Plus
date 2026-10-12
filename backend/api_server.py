@@ -12,10 +12,18 @@ from pydantic import BaseModel
 from typing import List, Dict, Any, Optional
 import json
 import traceback
+import logging
 
-from data_processor import CSVProcessor, ACCERTProcessor, validate_file_content
-from calculation_engine import CostCalculator, GroupingEngine, HierarchyBuilder, ChartDataGenerator
-from utils import extract_power_output_from_text
+from .common.core import (
+    CSVProcessor,
+    ACCERTProcessor,
+    validate_file_content,
+    CostCalculator,
+    GroupingEngine,
+    HierarchyBuilder,
+    ChartDataGenerator,
+    extract_power_output_from_text,
+)
 
 
 app = FastAPI(
@@ -34,6 +42,14 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Configure logger
+logger = logging.getLogger("api_server")
+if not logger.handlers:
+    _handler = logging.StreamHandler()
+    _handler.setFormatter(logging.Formatter('%(asctime)s %(levelname)s %(name)s: %(message)s'))
+    logger.addHandler(_handler)
+logger.setLevel(logging.INFO)
 
 
 # Pydantic models for API requests

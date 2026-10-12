@@ -3,8 +3,7 @@
 Test metrics calculation with corrected scaling
 """
 
-from data_processor import CSVProcessor
-from calculation_engine import CostCalculator
+from common.core import CSVProcessor, CostCalculator
 
 def test_metrics_calculation():
     """Test that metrics calculation gives expected results"""
@@ -48,7 +47,7 @@ def test_metrics_calculation():
             print(f"❌ Cost per kW ${cost_per_kw:,.0f}/kW is outside expected range")
         
         # Test formatting
-        from utils import format_value
+        from common.core import format_value
         formatted_total = format_value(total_cost)
         print(f"  Formatted Total Cost: {formatted_total}")
         
