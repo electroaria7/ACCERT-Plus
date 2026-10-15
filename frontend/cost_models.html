@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' http://localhost:8000">
+  <title>ACCERT-Plus Cost Models</title>
+  <link rel="stylesheet" href="css/cost-models.css">
+  <script src="js/api-client.js" defer></script><script src="js/cost-models.js" defer></script>
+</head>
+<body>
+<header><a href="index.html">ACCERT-Plus</a><span>Cost analysis and models</span></header>
+<main>
+  <h1>Cost analysis and forecasts</h1>
+  <p class="intro">Preserve source detail, compare explicit estimates, validate against independent projects, and calculate annual project economics.</p>
+  <div id="error" class="notice error" role="alert" hidden></div>
+  <div id="busy" role="status" hidden>Calculating…</div>
+  <nav class="tabs" aria-label="Analysis tools">
+    <button type="button" data-panel="reference" aria-pressed="true">1. Input analysis</button>
+    <button type="button" data-panel="scenario" aria-pressed="false">2. Scenario estimate</button>
+    <button type="button" data-panel="statistical" aria-pressed="false">3. Project calibration</button>
+    <button type="button" data-panel="lifecycle" aria-pressed="false">4. Project economics</button>
+  </nav>
+
+  <section id="reference" class="panel">
+    <h2>Analyze the reference file</h2>
+    <form id="inputForm" class="inline-form">
+      <label>Source model<select id="sourceType"><option value="msbr">MSBR</option><option value="ahtr">AHTR</option></select></label>
+      <label>Cost accounts CSV<input id="sourceFile" type="file" accept=".csv" required></label>
+      <button type="submit">Load and reconcile</button>
+    </form>
+    <div id="inputResults" hidden>
+      <p id="loadedSource"></p>
+      <div class="metrics"><div><span>Retained detail total</span><strong id="referenceTotal"></strong></div><div><span>Input rows</span><strong id="inputRows"></strong></div><div><span>Cost rows used</span><strong id="costRows"></strong></div></div>
+      <p>Parent accounts, subtotal rows and source totals are preserved for inspection and excluded from detail aggregation. Unnumbered costs remain included.</p>
+      <div id="sourceWarnings" class="notice" role="status"></div>
+      <h3>Cost composition</h3><div id="components" class="bars"></div>
+      <p id="unallocated"></p>
+      <button id="downloadSource" type="button">Download preserved CSV</button>
+      <button type="button" data-open="scenario">Set estimate assumptions</button>
+      <div class="pagination"><button id="previousRows" type="button">Previous rows</button><span id="rowPage" role="status"></span><button id="nextRows" type="button">Next rows</button></div>
+      <div class="table-wrap"><table id="sourceTable"><caption>Source rows, including controls</caption><thead><tr><th>Account</th><th>Description</th><th>Role</th><th>Factory</th><th>Materials</th><th>Labor</th><th>Total</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="scenario" class="panel" hidden>
+    <h2>Estimate from reference costs</h2>
+    <p>Uses reconciled detail. Verify source technology, cost scope and price basis before treating a file as a plant baseline. No universal scaling exponent or plant capacity is assumed. Index 1/1 and multiplier 1 mean no adjustment.</p>
+    <form id="scenarioForm" class="grid-form">
+      <label>Currency (same source currency; no FX conversion)<input name="currency" placeholder="e.g. USD" required></label>
+      <label>Reference cost scope<select name="cost_scope" required><option value="">Select the included costs</option><option value="direct_construction">Direct construction only</option><option value="total_project">Total project capital</option><option value="custom">Custom equipment / scope</option></select></label>
+      <label>Reference price year<input name="reference_year" type="number" min="1900" max="2200" placeholder="Unknown unless documented"></label>
+      <label>Target price year<input name="target_year" type="number" min="1900" max="2200"></label>
+      <label>Reference cost index<input name="reference_cost_index" type="number" min="0.000001" step="any" value="1" required></label>
+      <label>Target cost index<input name="target_cost_index" type="number" min="0.000001" step="any" value="1" required></label>
+      <label>Reference electrical capacity (MW)<input name="reference_capacity_mw" type="number" min="0.000001" step="any"></label>
+      <label>Target electrical capacity (MW)<input name="target_capacity_mw" type="number" min="0.000001" step="any"></label>
+      <label>Capacity scaling exponent<input name="scaling_exponent" type="number" min="0" max="2" step="any" placeholder="Required when capacity changes"></label>
+      <label>Supported minimum capacity ratio<input name="min_scale_ratio" type="number" min="0.000001" step="any"></label>
+      <label>Supported maximum capacity ratio<input name="max_scale_ratio" type="number" min="0.000001" step="any"></label>
+      <label class="wide">Scaling source / justification<input name="scaling_source" placeholder="Source study, equipment class and applicable range"></label>
+      <label>Factory multiplier<input name="factory" type="number" min="0" step="any" value="1" required></label>
+      <label>Materials multiplier<input name="materials" type="number" min="0" step="any" value="1" required></label>
+      <label>Labor multiplier<input name="labor" type="number" min="0" step="any" value="1" required></label>
+      <label>Unallocated cost multiplier<input name="unallocated" type="number" min="0" step="any" value="1" required></label>
+      <label>Low scenario multiplier (optional)<input name="low_multiplier" type="number" min="0" max="1" step="any"></label>
+      <label>High scenario multiplier (optional)<input name="high_multiplier" type="number" min="1" step="any"></label>
+      <label>Sensitivity change (%)<input name="sensitivity_pct" type="number" min="0.01" max="99.99" step="any" value="10" required></label>
+      <button type="submit">Calculate scenario</button>
+    </form>
+    <div id="scenarioResult" class="result" hidden></div>
+  </section>
+
+  <section id="statistical" class="panel" hidden>
+    <h2>Calibrate with independent project outcomes</h2>
+    <p>Requires at least six independent, comparable projects and three observed capacities. The two cost-account files are not a project training set. Each project is held out once to measure prediction error.</p>
+    <details><summary>Training CSV columns</summary><code>project_id,capacity_mw,total_cost,cost_index,technology,currency,cost_scope,index_series</code><p>Use actual project costs in one currency, one technology, one cost scope and one index series. A project appears once.</p></details>
+    <form id="trainingForm" class="inline-form"><label>Project outcomes CSV<input id="trainingFile" type="file" accept=".csv" required></label><button type="submit">Load project records</button></form>
+    <p id="trainingStatus">No project outcomes loaded.</p>
+    <form id="statisticalForm" class="grid-form">
+      <label>Technology<input name="technology" required></label><label>Currency<input name="currency" required></label>
+      <label>Cost scope<input name="cost_scope" placeholder="e.g. direct_construction" required></label><label>Cost index series<input name="index_series" required></label>
+      <label>Reference cost index<input name="reference_cost_index" type="number" min="0.000001" step="any" required></label>
+      <label>Target cost index<input name="target_cost_index" type="number" min="0.000001" step="any" required></label>
+      <label>Target capacity (MW)<input name="target_capacity_mw" type="number" min="0.000001" step="any" required></label>
+      <label>Acceptable validation MAPE (%) (optional)<input name="max_validation_mape_pct" type="number" min="0" step="any"></label>
+      <button type="submit">Fit and validate</button>
+    </form>
+    <div id="statisticalResult" class="result" hidden></div>
+  </section>
+
+  <section id="lifecycle" class="panel" hidden>
+    <h2>Annual project economics</h2>
+    <p>Unlevered, pre-tax cash flows. Construction payments start at year 0. Operations start in the year after the last construction payment. Use a consistent real or nominal cost and discount basis.</p>
+    <form id="lifecycleForm" class="grid-form">
+      <label class="wide">Annual construction payments (JSON array, currency units)<textarea name="construction_schedule" placeholder="[1000000000, 800000000, 400000000]" required></textarea></label>
+      <label>Currency<input name="currency" required></label><label>Price year<input name="price_year" type="number" min="1900" max="2200" required></label>
+      <label>Discount basis<select name="discount_basis"><option value="real">Real</option><option value="nominal">Nominal</option></select></label>
+      <label>Construction cost scope<select name="capital_cost_scope" required><option value="">Confirm included capital costs</option><option value="total_project">Total project capital</option><option value="direct_construction">Direct construction only</option><option value="custom">Custom equipment / scope</option></select></label>
+      <label>Operating years<input name="operating_years" type="number" min="1" max="100" required></label>
+      <label>Electrical output (MW)<input name="electrical_output_mw" type="number" min="0.000001" step="any" required></label>
+      <label>Capacity factor (%)<input name="capacity_factor" type="number" min="0.000001" max="100" step="any" required></label>
+      <label>Discount rate (%)<input name="discount_rate" type="number" min="-99" max="100" step="any" required></label>
+      <label>Annual fixed OPEX (currency/year)<input name="annual_fixed_opex" type="number" min="0" step="any" required></label>
+      <label>Variable OPEX (currency/kWh)<input name="variable_opex_per_kwh" type="number" min="0" step="any" required></label>
+      <label>Fuel cost (currency/kWh)<input name="fuel_cost_per_kwh" type="number" min="0" step="any" required></label>
+      <label>Electricity sales price (currency/kWh)<input name="electricity_price_per_kwh" type="number" min="0" step="any" required></label>
+      <label>Annual degradation (%)<input name="annual_degradation" type="number" min="0" max="99" step="any" value="0"></label>
+      <label>OPEX escalation (%)<input name="opex_escalation" type="number" min="-99" max="100" step="any" value="0"></label>
+      <label>Price escalation (%)<input name="price_escalation" type="number" min="-99" max="100" step="any" value="0"></label>
+      <label>Decommissioning cost<input name="decommissioning_cost" type="number" min="0" step="any" value="0"></label>
+      <label>Salvage value<input name="salvage_value" type="number" min="0" step="any" value="0"></label>
+      <button type="submit">Calculate LCOE, NPV and IRR</button>
+    </form>
+    <div id="lifecycleResult" class="result" hidden></div>
+  </section>
+  <footer>Estimates expose assumptions and measured validation where available. Source-total discrepancies must be resolved before a reference estimate is used.</footer>
+</main>
+</body></html>

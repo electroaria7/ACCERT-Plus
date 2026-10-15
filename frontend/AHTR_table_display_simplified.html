@@ -273,6 +273,12 @@
         </div>
     </div>
 
+    <div class="file-input-container">
+        <label>Verified electrical output (MW) <input id="electricalOutputInput" type="number" min="0.000001" step="any" placeholder="Not provided by CSV"></label>
+        <label>Thermal output (MW, optional) <input id="thermalOutputInput" type="number" min="0.000001" step="any" placeholder="Unknown"></label>
+        <a href="cost_models.html">Scenario, calibrated and lifecycle cost models</a>
+    </div>
+    <div id="sourceWarnings" style="white-space: pre-wrap; padding: 12px; color: #805500;" role="status"></div>
     <div class="error-message" id="errorMessage"></div>
     <div class="success-message" id="successMessage"></div>
 
@@ -285,6 +291,7 @@
         </div>
         
         <!-- First Row Right Side -->
+        <div class="metric-card"><div class="metric-value" id="totalFactory">?</div><div class="metric-label">Factory Cost</div></div>
         <div class="metric-card">
             <div class="metric-value" id="totalMaterials">$0</div>
             <div class="metric-label">Total Materials</div>
@@ -300,11 +307,11 @@
         
         <!-- Second Row Right Side -->
         <div class="metric-card">
-            <div class="metric-value" id="electricalOutput">320 MW</div>
+            <div class="metric-value" id="electricalOutput">? MW</div>
             <div class="metric-label">Electrical Output</div>
         </div>
         <div class="metric-card">
-            <div class="metric-value" id="thermalOutput">900 MW</div>
+            <div class="metric-value" id="thermalOutput">? MW</div>
             <div class="metric-label">Thermal Output</div>
         </div>
         <div class="metric-card">
@@ -328,6 +335,7 @@
             <label for="costType" style="font-weight: bold;">Cost Type:</label>
             <select id="costType" style="padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px;">
                 <option value="total">Total Cost</option>
+                <option value="factory">Factory Cost</option>
                 <option value="materials">Materials</option>
                 <option value="labor">Labor</option>
             </select>
@@ -449,10 +457,11 @@
                     
                     if (result.status === 'success') {
                         tableData = result.data;
+                        document.getElementById("sourceWarnings").textContent = AccertUtils.warningText(result);
                         filteredData = [...tableData];
                         
                         // Update UI
-                        await updateMetrics();
+                        if (!await updateMetrics()) throw new Error("Cost metrics could not be calculated");
                         renderTableHeaders();
                         renderTable(filteredData);
                         
@@ -478,25 +487,36 @@
                     const result = await accertAPI.calculateMetrics(
                         tableData,
                         useLeafAccountsOnly,
-                        320, // AHTR electrical output MW
-                        900  // AHTR thermal output MW
+                        document.getElementById('electricalOutputInput').value === '' ? null : Number(document.getElementById('electricalOutputInput').value),
+                        document.getElementById('thermalOutputInput').value === '' ? null : Number(document.getElementById('thermalOutputInput').value)
                     );
                     
                     if (result.status === 'success') {
                         const metrics = result.metrics;
                         
                         document.getElementById('totalCost').textContent = AccertUtils.formatValue(metrics.total_cost);
+                        document.getElementById('totalFactory').textContent = AccertUtils.formatValue(metrics.total_factory);
                         document.getElementById('totalMaterials').textContent = AccertUtils.formatValue(metrics.total_materials);
                         document.getElementById('totalLabor').textContent = AccertUtils.formatValue(metrics.total_labor);
                         document.getElementById('itemCount').textContent = useLeafAccountsOnly ? 
-                            `${metrics.accounts_used} cost items (${metrics.item_count} total)` : 
+                            `${metrics.accounts_used} cost items (${metrics.input_rows} input rows)` :
                             `${metrics.item_count} accounts (including parents)`;
                         document.getElementById('costPerKW').textContent = metrics.cost_per_kw_text;
+                        document.getElementById('electricalOutput').textContent = metrics.electrical_output_mw ? `${metrics.electrical_output_mw} MW` : '? MW';
+                        document.getElementById('thermalOutput').textContent = metrics.thermal_output_mw ? `${metrics.thermal_output_mw} MW` : '? MW';
+                        return true;
                     }
                 } catch (error) {
                     console.error('Error updating metrics:', error);
-                    showError('Error calculating metrics');
+                    showError('Error calculating metrics: ' + error.message);
+                    return false;
                 }
+            }
+
+            for (const id of ['electricalOutputInput', 'thermalOutputInput']) {
+                document.getElementById(id).addEventListener('change', async () => {
+                    if (tableData.length) await updateMetrics();
+                });
             }
 
             // Render table headers
@@ -504,7 +524,7 @@
                 tableHead.innerHTML = '';
                 const headerRow = document.createElement('tr');
                 
-                const headers = ['Level', 'Account No.', 'Item', 'Materials', 'Labor', 'Total', 'Materials %', 'Labor %', 'Total %', 'Category', 'Subcategory'];
+                const headers = ['Level', 'Account No.', 'Item', 'Factory Cost', 'Materials', 'Labor', 'Total', 'Materials %', 'Labor %', 'Total %', 'Category', 'Subcategory'];
                 
                 headers.forEach((header, index) => {
                     const th = document.createElement('th');
@@ -538,6 +558,10 @@
                     itemCell.textContent = row['Item'];
                     tr.appendChild(itemCell);
                     
+                    const factoryCell = document.createElement('td');
+                    factoryCell.textContent = AccertUtils.formatValue(row['Factory Cost']);
+                    tr.appendChild(factoryCell);
+
                     // Materials
                     const materialsCell = document.createElement('td');
                     materialsCell.textContent = AccertUtils.formatValue(row['Materials']);
@@ -583,7 +607,7 @@
 
             // Simple sorting (client-side for now)
             function sortTable(columnIndex) {
-                const headers = ['Level', 'Account No.', 'Item', 'Materials', 'Labor', 'Total', 'Materials %', 'Labor %', 'Total %', 'Category', 'Subcategory'];
+                const headers = ['Level', 'Account No.', 'Item', 'Factory Cost', 'Materials', 'Labor', 'Total', 'Materials %', 'Labor %', 'Total %', 'Category', 'Subcategory'];
                 const columnName = headers[columnIndex];
                 
                 filteredData.sort((a, b) => {
@@ -620,6 +644,7 @@
                 
                 if (tableData.length > 0) {
                     await updateMetrics();
+                    if (document.getElementById('chartContainer').style.display !== 'none') await createChart();
                 }
             });
 
@@ -683,30 +708,7 @@
 
             // Download functionality
             downloadBtn.addEventListener('click', function() {
-                if (filteredData.length === 0) return;
-                
-                const headers = ['Account No.', 'Item', 'Materials', 'Labor', 'Total', 'Category', 'Subcategory'];
-                const csvContent = [
-                    headers.join(','),
-                    ...filteredData.map(row => {
-                        const values = headers.map(header => {
-                            let value = row[header] || '';
-                            if (typeof value === 'string' && (value.includes(',') || value.includes('"') || value.includes('\n'))) {
-                                value = '"' + value.replace(/"/g, '""') + '"';
-                            }
-                            return value;
-                        });
-                        return values.join(',');
-                    })
-                ].join('\n');
-                
-                const blob = new Blob([csvContent], { type: 'text/csv' });
-                const url = window.URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = 'ahtr_cost_data.csv';
-                a.click();
-                window.URL.revokeObjectURL(url);
+                AccertUtils.downloadCSV(filteredData, 'ahtr');
             });
 
             // Print functionality
@@ -785,10 +787,12 @@
                     console.log('📊 Calling generateChartData for AHTR with:', chartParams);
                     
                     const result = await accertAPI.generateChartData(
-                        filteredData,
+                        tableData,
                         chartType.value,
                         costType.value,
-                        groupBy.value
+                        groupBy.value,
+                        useLeafAccountsOnly,
+                        filteredData.map(row => row['Row ID'] || row['Account No.'])
                     );
                     
                     console.log('📈 AHTR Chart data result:', result);
@@ -841,8 +845,9 @@
                                         callbacks: {
                                             label: function(context) {
                                                 const label = context.label || '';
-                                                const value = AccertUtils.formatValue(context.parsed);
-                                                const percentage = ((context.parsed / chartData.total) * 100).toFixed(1);
+                                                const parsedValue = typeof context.parsed === 'number' ? context.parsed : context.parsed.y;
+                                                const value = AccertUtils.formatValue(parsedValue);
+                                                const percentage = (chartData.total ? ((parsedValue / chartData.total) * 100).toFixed(1) : '0.0');
                                                 return `${label}: ${value} (${percentage}%)`;
                                             }
                                         }

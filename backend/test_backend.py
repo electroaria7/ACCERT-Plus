@@ -47,7 +47,7 @@ def test_csv_processing():
     
     # Test file validation
     valid_csv = "Account,Item,Materials,Labor\n221.1,Test,1000,500"
-    assert validate_file_content(valid_csv, 'csv') == True
+    assert validate_file_content(valid_csv, 'csv')['is_valid'] is True
     print("✓ CSV validation works correctly")
 
 
@@ -85,13 +85,9 @@ def test_api_import():
     """Test that the API server can be imported"""
     print("\nTesting API server import...")
     
-    try:
-        from api_server import app
-        print("✓ API server imports successfully")
-        return True
-    except ImportError as e:
-        print(f"✗ API server import failed: {e}")
-        return False
+    from backend.api_server import app
+    assert app.openapi()['paths']['/api/health']
+
 
 
 def main():

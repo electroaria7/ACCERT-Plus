@@ -274,6 +274,12 @@
         </div>
     </div>
 
+    <div class="file-input-container">
+        <label>Verified electrical output (MW) <input id="electricalOutputInput" type="number" min="0.000001" step="any" placeholder="Not provided by CSV"></label>
+        <label>Thermal output (MW, optional) <input id="thermalOutputInput" type="number" min="0.000001" step="any" placeholder="Unknown"></label>
+        <a href="cost_models.html">Scenario, calibrated and lifecycle cost models</a>
+    </div>
+    <div id="sourceWarnings" style="white-space: pre-wrap; padding: 12px; color: #805500;" role="status"></div>
     <div class="error-message" id="errorMessage"></div>
     <div class="success-message" id="successMessage"></div>
 
@@ -301,11 +307,11 @@
         
         <!-- Second Row Right Side -->
         <div class="metric-card">
-            <div class="metric-value" id="electricalOutput">1000 MW</div>
+            <div class="metric-value" id="electricalOutput">? MW</div>
             <div class="metric-label">Electrical Output</div>
         </div>
         <div class="metric-card">
-            <div class="metric-value" id="thermalOutput">2250 MW</div>
+            <div class="metric-value" id="thermalOutput">? MW</div>
             <div class="metric-label">Thermal Output</div>
         </div>
         <div class="metric-card">
@@ -450,10 +456,11 @@
                     
                     if (result.status === 'success') {
                         tableData = result.data;
+                        document.getElementById("sourceWarnings").textContent = AccertUtils.warningText(result);
                         filteredData = [...tableData];
                         
                         // Update UI
-                        await updateMetrics();
+                        if (!await updateMetrics()) throw new Error("Cost metrics could not be calculated");
                         renderTableHeaders();
                         renderTable(filteredData);
                         
@@ -479,8 +486,8 @@
                     const result = await accertAPI.calculateMetrics(
                         tableData,
                         useLeafAccountsOnly,
-                        1000, // MSBR electrical output MW
-                        2250  // MSBR thermal output MW
+                        document.getElementById('electricalOutputInput').value === '' ? null : Number(document.getElementById('electricalOutputInput').value),
+                        document.getElementById('thermalOutputInput').value === '' ? null : Number(document.getElementById('thermalOutputInput').value)
                     );
                     
                     if (result.status === 'success') {
@@ -490,14 +497,24 @@
                         document.getElementById('totalMaterials').textContent = AccertUtils.formatValue(metrics.total_materials);
                         document.getElementById('totalLabor').textContent = AccertUtils.formatValue(metrics.total_labor);
                         document.getElementById('itemCount').textContent = useLeafAccountsOnly ? 
-                            `${metrics.accounts_used} cost items (${metrics.item_count} total)` : 
+                            `${metrics.accounts_used} cost items (${metrics.input_rows} input rows)` :
                             `${metrics.item_count} accounts (including parents)`;
                         document.getElementById('costPerKW').textContent = metrics.cost_per_kw_text;
+                        document.getElementById('electricalOutput').textContent = metrics.electrical_output_mw ? `${metrics.electrical_output_mw} MW` : '? MW';
+                        document.getElementById('thermalOutput').textContent = metrics.thermal_output_mw ? `${metrics.thermal_output_mw} MW` : '? MW';
+                        return true;
                     }
                 } catch (error) {
                     console.error('Error updating metrics:', error);
-                    showError('Error calculating metrics');
+                    showError('Error calculating metrics: ' + error.message);
+                    return false;
                 }
+            }
+
+            for (const id of ['electricalOutputInput', 'thermalOutputInput']) {
+                document.getElementById(id).addEventListener('change', async () => {
+                    if (tableData.length) await updateMetrics();
+                });
             }
 
             // Render table headers
@@ -622,6 +639,7 @@
                 
                 if (tableData.length > 0) {
                     await updateMetrics();
+                    if (document.getElementById('chartContainer').style.display !== 'none') await createChart();
                 }
             });
 
@@ -685,30 +703,7 @@
 
             // Download functionality
             downloadBtn.addEventListener('click', function() {
-                if (filteredData.length === 0) return;
-                
-                const headers = ['Account No.', 'Item', 'Materials', 'Labor', 'Total', 'Category', 'Subcategory'];
-                const csvContent = [
-                    headers.join(','),
-                    ...filteredData.map(row => {
-                        const values = headers.map(header => {
-                            let value = row[header] || '';
-                            if (typeof value === 'string' && (value.includes(',') || value.includes('"') || value.includes('\n'))) {
-                                value = '"' + value.replace(/"/g, '""') + '"';
-                            }
-                            return value;
-                        });
-                        return values.join(',');
-                    })
-                ].join('\n');
-                
-                const blob = new Blob([csvContent], { type: 'text/csv' });
-                const url = window.URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = 'msbr_cost_data.csv';
-                a.click();
-                window.URL.revokeObjectURL(url);
+                AccertUtils.downloadCSV(filteredData, 'msbr');
             });
 
             // Print functionality
@@ -787,10 +782,12 @@
                     console.log('📊 Calling generateChartData with:', chartParams);
                     
                     const result = await accertAPI.generateChartData(
-                        filteredData,
+                        tableData,
                         chartType.value,
                         costType.value,
-                        groupBy.value
+                        groupBy.value,
+                        useLeafAccountsOnly,
+                        filteredData.map(row => row['Row ID'] || row['Account No.'])
                     );
                     
                     console.log('📈 Chart data result:', result);
@@ -843,8 +840,9 @@
                                         callbacks: {
                                             label: function(context) {
                                                 const label = context.label || '';
-                                                const value = AccertUtils.formatValue(context.parsed);
-                                                const percentage = ((context.parsed / chartData.total) * 100).toFixed(1);
+                                                const parsedValue = typeof context.parsed === 'number' ? context.parsed : context.parsed.y;
+                                                const value = AccertUtils.formatValue(parsedValue);
+                                                const percentage = (chartData.total ? ((parsedValue / chartData.total) * 100).toFixed(1) : '0.0');
                                                 return `${label}: ${value} (${percentage}%)`;
                                             }
                                         }

@@ -1,0 +1,19 @@
+﻿Account,Account Description,Factory Cost,Site Labor Cost,Site Material Cost,Total Cost
+20,Land & land rights,,,,2000000
+21,Structures & improvements,,,,150070000
+22,Reactor plant equipment,,,,423230000
+23,Turbine plant equipment,,,,155660000
+24,Electric plant equipment,,,,51930000
+25,Miscellaneous plant equipment,,,,40170000
+26,Heat rejection system,,,,30170000
+2,Total direct costs,,,,853230000
+91,Construction services,,,,116650000
+92,Home office engineering,,,,59710000
+93,Field office engineering,,,,56850000
+94,Owner's costs,,,,131980000
+9,Total indirect costs,,,,365190000
+,Base construction costs,,,,1218420000
+,Contingency,,,,231900000
+,Overnight construction costs,,,,1450320000
+,Interest during construction,,,,175610000
+,Total capital cost,,,,1625930000

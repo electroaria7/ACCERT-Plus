@@ -23,6 +23,7 @@ def test_metrics_calculation():
         # Calculate totals
         totals = CostCalculator.calculate_totals(data, use_leaf_only=False)
         total_cost = totals['total_cost']
+        assert total_cost == 2800000000
         total_materials = totals['total_materials']
         total_labor = totals['total_labor']
         
