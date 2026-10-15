@@ -1,2 +1,8 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Preserve source fixtures and hashed delivery bundles byte for byte on every OS.
+*.csv -text whitespace=cr-at-eol
+backend/tests/fixtures/*.csv whitespace=-blank-at-eol,cr-at-eol
+inputs/** -text whitespace=cr-at-eol
+research/**/deliverables/* -text whitespace=cr-at-eol

@@ -1,0 +1,132 @@
+﻿Account No.,Item,Materials (dollars),Labor (dollars),Total (dollars)
+20,Land (see account 94),,,590000
+21,Structures and site facilities,,,
+211,Site improvements,500000,565000,1065000
+212,Reactor building,,,
+212.1,Basic structure,3358000,3358000,6716000
+,Special materials (see Table D.3),,,
+,Stainless steel liner at $1.20/lb,334000,143000,477000
+,Carbon steel at $0.60/lb,1850000,1240000,3090000
+,Insulation at $10/ft3,321000,137000,458000
+212.2,Building services,325000,175000,500000
+212.3,Containment structures at $2/lb,1900000,1900000,3800000
+,Subtotal for account 212,8088000,6953000,15041000
+213,Turbine building,2200000,1800000,4000000
+214,Intake and discharge structures,540000,360000,900000
+218A,Feedwater heater bay,1720000,1410000,3130000
+218B,Loading and set-down bay,590000,480000,1070000
+218C,"Offices, control rooms, etc.",450000,300000,750000
+218D,Warehouses and miscellaneous,36000,24000,60000
+,Subtotal for account 218,2796000,2214000,5010000
+219,Heat rejection stack,320000,480000,800000
+,Subtotal for account 21,14444000,12372000,26816000
+,"Contingency: 5% materials, 10% labor",722000,1237000,1959000
+,Spare parts: 0.5%,76000,,76000
+,Total for account 21,15242000,13609000,28851000
+22,Reactor plant equipment,,,
+221,Reactor equipment,,,
+221.1,Reactor vessel,9100000,400000,9500000
+221.2,Control rods,1000000,100000,1100000
+221.3,Graphite (see Table D.5),7200000,200000,7400000
+,Subtotal for account 221,17300000,700000,18000000
+222,Main heat transfer system,,,
+222.11,Fuel-salt pumps,3100000,200000,3300000
+222.12,Primary system salt piping,300000,129000,429000
+222.13,Primary heat exchangers (see Table D.6),7100000,200000,7300000
+222.31,Coolant-salt pumps,4200000,200000,4400000
+222.32,Secondary system salt piping,1330000,570000,1900000
+222.33,Steam generators (see Table D.7),5790000,480000,6270000
+,Reheaters (see Table D.8),1468000,200000,1668000
+,Subtotal for account 222,23288000,1979000,25267000
+224,Radioactive waste treatment and disposal,,,
+224.1,Liquid waste,45000,15000,60000
+224.2,Off-gas system,350000,150000,500000
+224.3,Solid waste disposal (not fission products),75000,25000,100000
+,Subtotal for account 224,470000,190000,660000
+225,Nuclear fuel storage,,,
+225.4,Primary drain tank (see Table D.9),2680000,300000,2980000
+,Fuel-salt storage tank (see Table D.10),643000,70000,713000
+,Salt transfer pump and jets,480000,20000,500000
+,Subtotal for account 225,3803000,390000,4193000
+226,Other reactor equipment,,,
+226.1,Inert gas systems,280000,120000,400000
+226.2,Auxiliary boiler,2550000,450000,3000000
+,Cell heating systems,200000,130000,330000
+226.3,Coolant-salt drain tanks (see Table D.11),765000,35000,800000
+226.4,Coolant-salt handling,20000,5000,25000
+226.5,Coolant-salt purification system,125000,25000,150000
+226.6,Leak-detection system,150000,100000,250000
+226.7,Cell cooling system,150000,150000,300000
+226.8,Maintenance equipment (see Table D.12),3600000,900000,4500000
+,Subtotal for account 226,7840000,1915000,9755000
+227,Instruments and controls,3200000,800000,4000000
+,Subtotal for account 22,55901000,5974000,61875000
+,"Contingency: 15% materials, 10% labor",8385000,597000,
+,Spare parts: 1.5%,102000,,
+,Total for account 22,64388000,6571000,70959000
+23,Turbine plant equipment,,,
+231.1,Turbine-generator,19361000,1000000,20361000
+231.2,Foundations,225000,225000,450000
+,Subtotal for account 231,19586000,1225000,20811000
+232.3,Condensing water system,1100000,900000,2000000
+233,Condensers,1500000,700000,2200000
+234,Feedwater heating system,,,
+234.1,Regenerative feedwater heaters,1800000,100000,1900000
+234.2,Condensate pumps,180000,20000,200000
+,Boiler feed pumps,1890000,210000,2100000
+234.3,Piping and miscellaneous,,,
+,Feedwater and condensate,900000,900000,1800000
+,Extraction steam,375000,375000,750000
+,Drains and vents,125000,125000,250000
+,Mixing chambers,72000,8000,80000
+,Pressure-booster pumps,585000,65000,650000
+,Subtotal for account 234,5927000,1803000,7730000
+235,Other turbine plant equipment,,,
+235.1,Main steam piping,1700000,1700000,3400000
+235.2,Turbine auxiliaries,250000,200000,450000
+235.3,Auxiliary cooling systems,600000,300000,900000
+235.4,Makeup and treatment,320000,160000,480000
+235.5,Condensate treatment,480000,320000,800000
+235.6,Central lubrication system,60000,30000,90000
+235.7,Reheat steam preheaters (see Table D.13),110000,25000,135000
+,Subtotal for account 235,3520000,2735000,6255000
+236,Turbine plant instruments and controls,330000,170000,500000
+,Subtotal for account 23,31963000,7533000,39496000
+,"Contingency: 4% materials, 8% labor",1279000,603000,1882000
+,Spare parts,220000,,220000
+,Total for account 23,33462000,8136000,41598000
+24,Electric plant equipment,,,
+241,Switchgear,,,
+241.1,Generator circuits,100000,30000,130000
+241.2,Station service,1000000,100000,1100000
+242,Station service,450000,360000,810000
+243,Switchboards,400000,70000,470000
+244,Protective equipment,100000,100000,200000
+245,Electric structures,150000,600000,750000
+246,Wiring,2000000,2000000,4000000
+,Subtotal for account 24,4200000,3260000,7460000
+,"Contingency: 5% materials, 10% labor",200000,300000,500000
+,Spare parts: 0.5%,40000,,40000
+,Total for account 24,4440000,3560000,8000000
+25,Miscellaneous plant equipment,,,
+251,Turbine plant hoists,333000,37000,370000
+252,Air and water services,490000,330000,820000
+253,Communications,50000,50000,100000
+254,Furnishing and fixtures,350000,20000,370000
+,Subtotal for account 25,1223000,437000,1660000
+,"Contingency: 5% materials, 10% labor",61000,44000,
+,Spare parts: 1%,13000,,
+,Total for account 25,1297000,487000,1778000
+26,Special materials,,,
+264,Coolant-salt inventory,,,500000
+265,Miscellaneous special materials,,,500000
+,Subtotal for account 26,,,1000000
+,Total direct construction cost (TDC),,,152305000
+91,Construction equipment and services at 0.8% TDC,,,1218000
+921,Reactor engineering,,,2250000
+922,"Engineering, at 5.5% TDC",,,8377000
+93,"Insurance, taxes, etc., at 4.2% TDC",,,6397000
+94,"Interest during construction, at 18.58%",,,31687000
+942,Land interest during construction,,,420000
+,Total indirect costs,,,50349000
+,Total plant capital investment,,,202654000

@@ -25,6 +25,7 @@ def test_safe_float():
     
     for input_val, expected in test_cases:
         result = CSVProcessor.safe_float(input_val)
+        assert result == expected, (input_val, result, expected)
         status = "✅" if result == expected else "❌"
         print(f"{status} safe_float('{input_val}') = {result} (expected {expected})")
 

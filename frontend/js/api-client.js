@@ -1,251 +1,120 @@
 /**
- * API Client for ACCERT-Plus Backend
- * Author: Daeho Chang
- * Organization: Argonne National Laboratory
- * Created: July 30, 2025
+ * Shared ACCERT API client. Same-origin hosting is the default; file:// falls
+ * back to the local API. Set window.ACCERT_API_BASE_URL for separate hosting.
  */
-
 class AccertPlusAPI {
-    constructor(baseURL = 'http://localhost:8000') {
+    constructor(baseURL = window.ACCERT_API_BASE_URL ??
+        (window.location?.protocol === 'file:' ? 'http://localhost:8000' : '')) {
         this.baseURL = baseURL;
     }
 
-    /**
-     * Generic fetch wrapper with error handling
-     */
     async fetchAPI(endpoint, options = {}) {
-        try {
-            const response = await fetch(`${this.baseURL}${endpoint}`, {
-                headers: {
-                    'Content-Type': 'application/json',
-                    ...options.headers
-                },
-                ...options
-            });
-
-            if (!response.ok) {
-                const errorData = await response.json().catch(() => ({}));
-                throw new Error(errorData.detail || `HTTP ${response.status}: ${response.statusText}`);
-            }
-
-            return await response.json();
-        } catch (error) {
-            console.error(`API Error (${endpoint}):`, error);
-            throw error;
+        const {headers, ...rest} = options;
+        const response = await fetch(this.baseURL + endpoint, {
+            ...rest, headers: {'Content-Type': 'application/json', ...headers}
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            const detail = Array.isArray(result.detail)
+                ? result.detail.map(x => ((x.loc || []).join('.') + ': ' + x.msg)).join('; ')
+                : result.detail || ('HTTP ' + response.status);
+            throw new Error(detail);
         }
+        return result;
     }
 
-    /**
-     * Process CSV file upload
-     */
-    async processCSV(file, dataType = 'msbr') {
-        const formData = new FormData();
-        formData.append('file', file);
-        formData.append('data_type', dataType);
-
-        try {
-            const response = await fetch(`${this.baseURL}/api/process-csv`, {
-                method: 'POST',
-                body: formData
-            });
-
-            if (!response.ok) {
-                const errorData = await response.json().catch(() => ({}));
-                throw new Error(errorData.detail || `HTTP ${response.status}: ${response.statusText}`);
-            }
-
-            return await response.json();
-        } catch (error) {
-            console.error('CSV Processing Error:', error);
-            throw error;
+    async upload(endpoint, file, fields = {}) {
+        const form = new FormData();
+        form.append('file', file);
+        for (const [key, value] of Object.entries(fields)) form.append(key, value);
+        const response = await fetch(this.baseURL + endpoint, {method: 'POST', body: form});
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            const detail = Array.isArray(result.detail) ? result.detail.map(x => x.msg).join('; ') : result.detail;
+            throw new Error(detail || ('HTTP ' + response.status));
         }
+        return result;
     }
 
-    /**
-     * Process ACCERT output file upload
-     */
-    async processACCERT(file) {
-        const formData = new FormData();
-        formData.append('file', file);
-
-        try {
-            const response = await fetch(`${this.baseURL}/api/process-accert`, {
-                method: 'POST',
-                body: formData
+    processCSV(file, dataType = 'msbr') { return this.upload('/api/process-csv', file, {data_type: dataType}); }
+    processACCERT(file) { return this.upload('/api/process-accert', file); }
+    processTrainingCSV(file) { return this.upload('/api/process-training-csv', file); }
+    post(endpoint, body) { return this.fetchAPI(endpoint, {method: 'POST', body: JSON.stringify(body)}); }
+    calculateMetrics(data, useLeafOnly = true, electricalOutputMW = null, thermalOutputMW = null) {
+        return this.post('/api/calculate-metrics', {data, use_leaf_only: useLeafOnly,
+            electrical_output_mw: electricalOutputMW, thermal_output_mw: thermalOutputMW});
+    }
+    analyzeCostData(data) { return this.post('/api/analyze-cost-data', {data}); }
+    groupData(data, groupBy = 'category', useLeafOnly = true) {
+        return this.post('/api/group-data', {data, group_by: groupBy, use_leaf_only: useLeafOnly});
+    }
+    buildHierarchy(data, dataType = 'msbr') {
+        return this.post('/api/build-hierarchy', {data, data_type: dataType});
+    }
+    generateChartData(data, chartType = 'pie', costType = 'total', groupBy = 'category', useLeafOnly = true, selectedRowIds = null) {
+        return this.post('/api/generate-chart-data', {data, chart_type: chartType, cost_type: costType,
+            group_by: groupBy, use_leaf_only: useLeafOnly, selected_row_ids: selectedRowIds});
+    }
+    calculatePercentages(accountNo, itemData, allData) {
+        const form = new FormData();
+        form.append('account_no', accountNo);
+        form.append('item_data', JSON.stringify(itemData));
+        form.append('all_data', JSON.stringify(allData));
+        return fetch(this.baseURL + '/api/calculate-percentages', {method: 'POST', body: form})
+            .then(async response => {
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.detail || 'Percentage calculation failed');
+                return result;
             });
-
-            if (!response.ok) {
-                const errorData = await response.json().catch(() => ({}));
-                throw new Error(errorData.detail || `HTTP ${response.status}: ${response.statusText}`);
-            }
-
-            return await response.json();
-        } catch (error) {
-            console.error('ACCERT Processing Error:', error);
-            throw error;
-        }
     }
-
-    /**
-     * Calculate metrics and totals
-     */
-    async calculateMetrics(data, useLeafOnly = true, electricalOutputMW = 0, thermalOutputMW = 0) {
-        return this.fetchAPI('/api/calculate-metrics', {
-            method: 'POST',
-            body: JSON.stringify({
-                data: data,
-                use_leaf_only: useLeafOnly,
-                electrical_output_mw: electricalOutputMW,
-                thermal_output_mw: thermalOutputMW
-            })
-        });
-    }
-
-    /**
-     * Group data by category or level
-     */
-    async groupData(data, groupBy = 'category', useLeafOnly = true) {
-        return this.fetchAPI('/api/group-data', {
-            method: 'POST',
-            body: JSON.stringify({
-                data: data,
-                group_by: groupBy,
-                use_leaf_only: useLeafOnly
-            })
-        });
-    }
-
-    /**
-     * Build hierarchical structure
-     */
-    async buildHierarchy(data, dataType = 'msbr') {
-        return this.fetchAPI('/api/build-hierarchy', {
-            method: 'POST',
-            body: JSON.stringify({
-                data: data,
-                data_type: dataType
-            })
-        });
-    }
-
-    /**
-     * Generate chart data
-     */
-    async generateChartData(data, chartBy = 'category', costType = 'total', selectedCategories = null) {
-        return this.fetchAPI('/api/generate-chart-data', {
-            method: 'POST',
-            body: JSON.stringify({
-                data: data,
-                chart_by: chartBy,
-                cost_type: costType,
-                selected_categories: selectedCategories
-            })
-        });
-    }
-
-    /**
-     * Calculate account percentages
-     */
-    async calculatePercentages(accountNo, itemData, allData) {
-        const formData = new FormData();
-        formData.append('account_no', accountNo);
-        formData.append('item_data', JSON.stringify(itemData));
-        formData.append('all_data', JSON.stringify(allData));
-
-        try {
-            const response = await fetch(`${this.baseURL}/api/calculate-percentages`, {
-                method: 'POST',
-                body: formData
-            });
-
-            if (!response.ok) {
-                const errorData = await response.json().catch(() => ({}));
-                throw new Error(errorData.detail || `HTTP ${response.status}: ${response.statusText}`);
-            }
-
-            return await response.json();
-        } catch (error) {
-            console.error('Percentage Calculation Error:', error);
-            throw error;
-        }
-    }
-
-    /**
-     * Generate chart data for visualization
-     */
-    async generateChartData(data, chartType = 'pie', costType = 'total', groupBy = 'category') {
-        return this.fetchAPI('/api/generate-chart-data', {
-            method: 'POST',
-            body: JSON.stringify({
-                data: data,
-                chart_type: chartType,
-                cost_type: costType,
-                group_by: groupBy
-            })
-        });
-    }
-
-    /**
-     * Health check
-     */
-    async healthCheck() {
-        return this.fetchAPI('/api/health');
-    }
+    estimateScenario(data, settings) { return this.post('/api/estimate-scenario', {...settings, data}); }
+    estimateStatistical(records, settings) { return this.post('/api/estimate-statistical', {...settings, records}); }
+    analyzeLifecycle(settings) { return this.post('/api/analyze-lifecycle', settings); }
+    healthCheck() { return this.fetchAPI('/api/health'); }
 }
-
-// Global API instance
 const accertAPI = new AccertPlusAPI();
 
-// Utility functions for backward compatibility with existing frontend code
 window.AccertUtils = {
-    formatValue: function(value, includeSymbol = true) {
-        if (value === 0 || isNaN(value)) {
-            return includeSymbol ? '$0' : '0';
-        }
-        
-        const absValue = Math.abs(value);
-        let formattedValue, suffix;
-        
-        if (absValue >= 1000000000) {
-            formattedValue = (value / 1000000000).toFixed(2);
-            suffix = 'B';
-        } else if (absValue >= 1000000) {
-            formattedValue = (value / 1000000).toFixed(2);
-            suffix = 'M';
-        } else if (absValue >= 1000) {
-            formattedValue = (value / 1000).toFixed(2);
-            suffix = 'K';
-        } else {
-            formattedValue = value.toFixed(2);
-            suffix = '';
-        }
-        
-        formattedValue = parseFloat(formattedValue).toString();
-        
-        if (includeSymbol) {
-            return `$${formattedValue}${suffix}`;
-        } else {
-            return `${formattedValue}${suffix}`;
-        }
+    formatValue(value, includeSymbol = true) {
+        if (value === null || value === undefined || !Number.isFinite(Number(value))) return '—';
+        value = Number(value);
+        const magnitude = Math.abs(value);
+        const [divisor, suffix] = magnitude >= 1e9 ? [1e9, 'B'] :
+            magnitude >= 1e6 ? [1e6, 'M'] : magnitude >= 1e3 ? [1e3, 'K'] : [1, ''];
+        return (includeSymbol ? '$' : '') + Number((value / divisor).toFixed(2)) + suffix;
     },
-
-    categorizeAccount: function(accountNo) {
-        if (!accountNo) return 'Other';
-        
-        const accountStr = accountNo.toString();
-        
-        if (accountStr.startsWith('20')) return 'Land and Structures';
-        if (accountStr.startsWith('21')) return 'Structures and Site Facilities';
-        if (accountStr.startsWith('22')) return 'Reactor Plant Equipment';
-        if (accountStr.startsWith('23')) return 'Turbine Plant Equipment';
-        if (accountStr.startsWith('24')) return 'Electrical Plant Equipment';
-        if (accountStr.startsWith('25')) return 'Miscellaneous Plant Equipment';
-        if (accountStr.startsWith('26')) return 'Special Materials';
-        if (accountStr.startsWith('91')) return 'Indirect Costs';
-        if (accountStr.startsWith('92')) return 'Engineering and Home Office';
-        if (accountStr.startsWith('93')) return 'Insurance and Taxes';
-        if (accountStr.startsWith('94')) return 'Interest During Construction';
-        
-        return 'Other';
+    exportCSV(rows, dataType = 'msbr') {
+        const fields = dataType === 'ahtr'
+            ? [['Account', 'Account No.'], ['Account Description', 'Item'], ['Factory Cost', 'Factory Cost'],
+               ['Site Labor Cost', 'Labor'], ['Site Material Cost', 'Materials'], ['Total Cost', 'Total']]
+            : [['Account No.', 'Account No.'], ['Item', 'Item'], ['Materials', 'Materials'], ['Labor', 'Labor'], ['Total', 'Total']];
+        for (const field of ['Row ID', 'Row Type', 'Parent', 'Context Account', 'Source Line'])
+            fields.push([field, field]);
+        const escape = value => {
+            const text = value === null || value === undefined ? '' : String(value);
+            return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+        };
+        return [fields.map(([name]) => escape(name)).join(','),
+            ...rows.map(row => fields.map(([,key]) => escape(row[key])).join(','))].join('\r\n');
+    },
+    downloadCSV(rows, dataType, filename) {
+        const blob = new Blob([this.exportCSV(rows, dataType)], {type: 'text/csv;charset=utf-8'});
+        const url = window.URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = filename || (dataType + '_cost_data.csv');
+        anchor.click();
+        window.URL.revokeObjectURL(url);
+    },
+    warningText(result) {
+        const messages = result.warnings || result.analysis?.blocking_issues || [];
+        return messages.map(x => x.message).join('\n');
+    },
+    categorizeAccount(accountNo) {
+        const labels = {'20':'Land and Structures','21':'Structures and Site Facilities',
+            '22':'Reactor Plant Equipment','23':'Turbine Plant Equipment','24':'Electrical Plant Equipment',
+            '25':'Miscellaneous Plant Equipment','26':'Special Materials','91':'Indirect Costs',
+            '92':'Engineering and Home Office','93':'Insurance and Taxes','94':'Interest During Construction'};
+        return labels[String(accountNo || '').slice(0,2)] || 'Other';
     }
 };

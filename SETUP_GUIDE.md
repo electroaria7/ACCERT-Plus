@@ -1,153 +1,79 @@
-# ACCERT-Plus Setup Guide
+# ACCERT-Plus setup and cost-model guide
 
-This guide will help you set up the ACCERT-Plus application with its new backend-powered architecture.
+Use Python 3.10+ and a modern browser; the verified environment uses Python 3.12.
+Node.js is needed to run frontend and
+cross-language regression tests.
 
-## Overview
+## Start the application
 
-The application has been restructured into:
-- **Backend**: Python FastAPI server handling calculations and data processing
-- **Frontend**: Simplified HTML pages that call the backend APIs
+Run these commands in the repository root:
 
-## Prerequisites
-
-- Python 3.8 or higher
-- A modern web browser
-- Basic command line knowledge
-
-## Quick Start
-
-### Step 1: Start the Backend Server
-
-1. Open a terminal/command prompt
-2. Navigate to the backend directory:
-   ```bash
-   cd backend
-   ```
-
-3. Install Python dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. Start the backend server:
-   ```bash
-   uvicorn api_server:app --reload --host 0.0.0.0 --port 8000
-   ```
-
-5. Verify the server is running by visiting:
-   - Main API: http://localhost:8000
-   - API Documentation: http://localhost:8000/api/docs
-
-### Step 2: Access the Frontend
-
-1. Open your web browser
-2. Navigate to the `frontend` directory and open `index.html`
-3. Choose one of the backend-powered analysis tools:
-   - **MSBR Cost Analysis (Backend-Powered)**
-   - **AHTR Cost Analysis (Backend-Powered)**  
-   - **Integrated ACCERT Analyzer (Backend-Powered)**
-
-## Application Features
-
-### Backend-Powered Tools (Recommended)
-
-These new versions offload all calculations to the Python backend:
-
-- **Simplified JavaScript**: Frontend focuses on UI and API calls
-- **Better Performance**: Heavy calculations run on the backend
-- **Consistent Logic**: All calculation logic centralized in Python
-- **Maintainability**: Easier to update and extend
-
-### Legacy Tools
-
-The original standalone HTML versions are still available but may be deprecated in future versions.
-
-## File Structure
-
-```
-beta lab/
-├── backend/
-│   ├── __init__.py
-│   ├── api_server.py          # FastAPI application
-│   ├── utils.py               # Utility functions
-│   ├── data_processor.py      # File processing
-│   ├── calculation_engine.py  # Cost calculations
-│   ├── requirements.txt       # Python dependencies
-│   └── README.md             # Backend documentation
-├── frontend/
-│   ├── index.html                              # Main portal
-│   ├── js/
-│   │   └── api-client.js                      # API client library
-│   ├── msbr_table_display_simplified.html     # Backend-powered MSBR
-│   ├── AHTR_table_display_simplified.html     # Backend-powered AHTR
-│   ├── integrated_accert_analyzer_simplified.html # Backend-powered analyzer
-│   ├── msbr_table_display.html                # Legacy MSBR
-│   ├── AHTR_table_display.html                # Legacy AHTR
-│   ├── integrated_accert_analyzer.html        # Legacy analyzer
-│   └── argonne logo.png                       # Logo file
-└── SETUP_GUIDE.md                            # This file
+```powershell
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+.venv\Scripts\python.exe -m uvicorn backend.api_server:app --host 127.0.0.1 --port 8000
 ```
 
-## Using the Application
+On macOS/Linux, use .venv/bin/python instead.
 
-### 1. Load Data
-- Click "Load CSV Data" or "Load ACCERT Data" 
-- Select your input file
-- The backend will process the file and return structured data
+- Portal: http://localhost:8000/
+- Cost Models: http://localhost:8000/cost_models.html
+- Health: http://localhost:8000/api/health
+- API documentation: http://localhost:8000/api/docs
 
-### 2. View Metrics
-- Total costs, materials, and labor are calculated automatically
-- Cost per kW is computed based on electrical output
-- All calculations happen on the backend
+The API hosts the frontend. Changing the server port does not require rewriting
+the client URL. For separate frontend hosting, configure window.ACCERT_API_BASE_URL
+and its CSP to the chosen API origin. The standalone legacy pages retain their
+original logic; use the backend-powered pages or Cost Models for this workflow.
 
-### 3. Interact with Data
-- Search and filter using the table controls
-- Group data by category or hierarchically
-- Download results as CSV
-- Print reports to PDF
+## Analyze a cost file
 
-## Troubleshooting
+1. Open Cost Models, choose MSBR or AHTR and upload its UTF-8 CSV.
+2. Inspect retained detail, factory/materials/labor composition and warnings.
+3. Confirm the cost scope, currency, price basis and electrical capacity from
+   source documentation before using normalized cost/kW or a model.
+4. Download preserved CSV if needed. Parent, subtotal and source-total metadata
+   survive the round trip; missing prices remain missing.
 
-### Backend Server Issues
+The supplied MSBR file has a source TDC mismatch. Its unnumbered detail is now
+retained, but scenario estimation is blocked until its source scope is reconciled.
+AHTR's factory costs are preserved. The two CSVs do not provide a verified plant
+capacity or price year.
 
-**Problem**: `uvicorn: command not found`
-**Solution**: Make sure you've installed the requirements: `pip install -r requirements.txt`
+## Three modeling workflows
 
-**Problem**: `Port 8000 already in use`
-**Solution**: Use a different port: `uvicorn api_server:app --reload --host 0.0.0.0 --port 8001`
+- **Scenario estimate:** explicit cost indices, capacity exponent/range/source
+  and cost-component multipliers. No universal exponent or plant size is assumed.
+  Optional ranges are user scenarios, not statistical confidence intervals.
+- **Project calibration:** upload at least six independent comparable project
+  outcomes with capacity/cost/index metadata. Inspect held-out MAE/RMSE/MAPE;
+  do not treat account rows as independent training projects.
+- **Project economics:** supply annual construction payments, capacity factor,
+  operating/fuel costs, selling price, life and discount assumptions. Review
+  annual pre-tax, unlevered cash flows and LCOE/NPV/IRR. Full-project results need
+  complete project capital costs, not a direct-construction subset.
 
-**Problem**: `CORS errors in browser`
-**Solution**: Make sure the backend server is running and accessible
+Each result can be downloaded with its assumptions. An accepted estimate may
+seed a construction payment, which must then be edited to the actual schedule.
 
-### Frontend Issues
+Read [Cost models and verification](docs/COST_MODELS.md) for formulas and limits.
 
-**Problem**: "API client not found" errors
-**Solution**: Ensure `js/api-client.js` is loaded and the backend is running
+## Development verification
 
-**Problem**: File upload not working
-**Solution**: Check that the backend server is accessible at http://localhost:8000
+```powershell
+.venv\Scripts\python.exe -m pip install -r backend/requirements-dev.txt
+.venv\Scripts\python.exe -m pytest -q
+node --test frontend/tests/api-client.test.cjs frontend/tests/cost-models.test.cjs
+.venv\Scripts\python.exe -m backend.benchmark_input --baseline dcaa9ed
+```
 
-## Development
+The benchmark compares only account selection on identical data, not total
+upload latency. Model tests with synthetic outcomes check mathematics; empirical
+future-project accuracy still requires real independent outcomes.
 
-### Adding New Features
+Historical source-year reference inputs, provenance, checksums and a deliberate
+reconciliation failure are documented in [inputs/README.md](inputs/README.md).
+Git preserves these hashed files without newline conversion. CI runs the backend,
+data-integrity and frontend tests on pull requests and updates to main.
 
-1. **Backend Changes**: Add logic to the appropriate module in `backend/`
-2. **API Endpoints**: Create new routes in `api_server.py`
-3. **Frontend Integration**: Update `api-client.js` and HTML files as needed
-
-### API Documentation
-
-Visit http://localhost:8000/api/docs for interactive API documentation when the server is running.
-
-## Support
-
-For questions or issues:
-- Check the backend logs in the terminal where you started the server
-- Review the browser developer console for frontend errors
-- Refer to the API documentation for endpoint details
-
-## Author
-
-**Daeho Chang**  
-Argonne National Laboratory  
-2025
+Original project: Daeho Chang, Argonne National Laboratory (2025).

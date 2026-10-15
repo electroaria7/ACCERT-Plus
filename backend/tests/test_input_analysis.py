@@ -1,0 +1,171 @@
+from itertools import permutations
+from pathlib import Path
+from decimal import Decimal
+import json
+import subprocess
+
+import pytest
+from fastapi.testclient import TestClient
+from backend.api_server import app
+from backend.common.core import CSVProcessor, CostCalculator, HierarchyBuilder, ChartDataGenerator
+from backend.common.cost_data import AccountIndex, analyze_cost_data, decimal_value
+
+FIXTURES = Path(__file__).parent / "fixtures"
+CLIENT = TestClient(app)
+HEADER = "Account No.,Item,Materials,Labor,Total\n"
+
+
+def sample(kind):
+    return CSVProcessor.process_csv_data((FIXTURES / (kind.upper() + ".csv")).read_text(encoding="utf-8"), kind)
+
+
+@pytest.mark.parametrize("kind,count,cost", [("msbr",96,1090795690), ("ahtr",45,2945939425)])
+def test_actual_files_preserve_rows_and_cost(kind, count, cost):
+    rows = sample(kind)
+    assert len(rows) == count
+    metrics = CostCalculator.calculate_totals(rows)
+    assert metrics["total_cost"] == cost
+    chart = ChartDataGenerator.generate_chart_data(rows)
+    assert chart["total"] == cost
+    assert sum(chart["data"]) == cost
+
+
+def test_msbr_source_total_discrepancy_remains_visible_and_blocks_prediction():
+    rows = sample("msbr")
+    analysis = analyze_cost_data(rows)
+    assert analysis["controls"][0]["reported_total"] == 1196092290
+    assert analysis["controls"][0]["difference"] == 105296600
+    assert not analysis["prediction_ready"]
+    response = CLIENT.post("/api/estimate-scenario", json={"data":rows, "currency":"USD"})
+    assert response.status_code == 400
+    assert "not reconciled" in response.json()["detail"]
+
+
+def test_uncoded_detail_control_and_heading_have_distinct_roles():
+    rows = sample("msbr")
+    assert len([r for r in rows if r["Row Type"] == "detail"]) == 14
+    assert sum(r["Total"] for r in rows if r["Row Type"] == "detail") == 104966820
+    assert len([r for r in rows if r["Row Type"] == "subtotal"]) == 2
+    assert rows[-1]["Row Type"] == "source_total"
+    assert all(r["Account No."] == "" for r in rows if r["Row Type"] == "detail")
+
+
+def test_source_specific_ahtr_taxonomy_and_factory_chart():
+    rows = sample("ahtr")
+    row = next(r for r in rows if r["Account No."] == "264")
+    assert row["Subcategory"] == "Furnishings and Fixtures"
+    assert row["Category"] == "Account Group 26"
+    chart = ChartDataGenerator.generate_chart_data(rows, cost_type="factory")
+    assert chart["total"] == 1692767844
+    assert CostCalculator.calculate_totals(rows)["total_factory"] == chart["total"]
+
+
+@pytest.mark.parametrize("value,expected", [("1.5e3",1500),("(100)",-100),("$1,000.50",1000.5),("0",0),("-",None),(None,None)])
+def test_money_notation_and_missing_values(value, expected):
+    actual = decimal_value(value)
+    assert actual == (None if expected is None else Decimal(str(expected)))
+
+
+@pytest.mark.parametrize("value", ["broken", "1,23", "NaN", "Infinity", True, "1e100"])
+def test_malformed_money_is_not_zero(value):
+    with pytest.raises(ValueError): decimal_value(value)
+
+
+def test_header_reordering_quotes_multiline_and_bom():
+    text = '\ufeffItem,Total,Labor,Account No.,Materials\n"Reactor ""A""\nVessel",120,20,211,100'
+    row = CSVProcessor.process_csv_data(text)[0]
+    assert row["Item"] == 'Reactor "A"\nVessel'
+    assert (row["Materials"],row["Labor"],row["Total"]) == (100,20,120)
+
+
+@pytest.mark.parametrize("body", [HEADER+"211,Short,100", HEADER+"211,Bad,broken,20,120", "Wrong,Headers\n211,Part"])
+def test_bad_csv_rows_are_client_errors(body):
+    response = CLIENT.post("/api/process-csv", files={"file":("bad.csv",body,"text/csv")})
+    assert response.status_code == 400
+
+
+def test_hierarchy_is_nested_order_independent_and_does_not_add_parent_costs():
+    rows = CSVProcessor.process_csv_data(HEADER+"21,Parent,80,20,100\n211,Child,80,20,100\n211A,Leaf,80,20,100")
+    for order in permutations(rows):
+        tree = HierarchyBuilder.build_hierarchical_structure(list(order))
+        assert list(tree) == ["21"]
+        assert tree["21"]["children"]["211"]["children"]["211A"]["data"]["Total"] == 100
+        assert tree["21"]["data"]["Total"] == 100
+    assert CostCalculator.calculate_totals(rows)["total_cost"] == 100
+
+
+def test_dotted_accounts_resolve_to_existing_ancestors():
+    rows = CSVProcessor.process_csv_data(HEADER+"22,Parent,100,0,100\n222,Branch,100,0,100\n222.11,Leaf,100,0,100")
+    index = AccountIndex(rows)
+    assert index.parents["222.11"] == "222"
+    assert len(index.select()) == 1
+
+
+def test_coded_subtotal_keeps_its_children_inside_the_hierarchy():
+    rows = CSVProcessor.process_csv_data(HEADER + "21,Structures,100,0,100\n218,Subtotal for account 218,100,0,100\n218A,Building,100,0,100")
+    for order in permutations(rows):
+        tree = HierarchyBuilder.build_hierarchical_structure(list(order))
+        assert list(tree) == ["21"]
+        subtotal = tree["21"]["children"]["218"]
+        assert subtotal["data"]["Row Type"] == "subtotal"
+        assert subtotal["source_total"] == 100
+        assert subtotal["children"]["218A"]["data"]["Total"] == 100
+    assert CostCalculator.calculate_totals(rows)["total_cost"] == 100
+
+
+def test_duplicate_accounts_are_rejected_instead_of_overwritten():
+    with pytest.raises(ValueError, match="Duplicate account"):
+        AccountIndex([{"Account No.":"211"},{"Account No.":"211"}])
+
+
+def test_selection_is_consistent_and_filter_keeps_global_leaf_membership():
+    rows = CSVProcessor.process_csv_data(HEADER+"21,Parent,100,0,100\n211,Leaf,100,0,100")
+    assert ChartDataGenerator.generate_chart_data(rows, use_leaf_only=False)["total"] == CostCalculator.calculate_totals(rows,False)["total_cost"]
+    assert ChartDataGenerator.generate_chart_data(rows, selected_row_ids=[rows[0]["Row ID"]])["total"] == 0
+
+
+@pytest.mark.parametrize("kind", ["msbr","ahtr"])
+def test_real_js_export_roundtrip_preserves_analysis_and_rows(kind):
+    rows = sample(kind)
+    helper = Path(__file__).resolve().parents[2] / "frontend/tests/export-helper.cjs"
+    proc = subprocess.run(["node",str(helper),kind],input=json.dumps(rows),capture_output=True,text=True,check=True)
+    rebuilt = CSVProcessor.process_csv_data(proc.stdout,kind)
+    assert len(rebuilt) == len(rows)
+    assert CostCalculator.calculate_totals(rebuilt) == CostCalculator.calculate_totals(rows)
+    assert [(r["Row ID"],r["Row Type"],r["Account No."],r["Item"]) for r in rebuilt] == [(r["Row ID"],r["Row Type"],r["Account No."],r["Item"]) for r in rows]
+    assert analyze_cost_data(rebuilt)["controls"] == analyze_cost_data(rows)["controls"]
+
+
+def test_api_handles_encoding_size_and_unknown_type():
+    assert CLIENT.post("/api/process-csv",files={"file":("bad.csv",b'\xff\xfe',"text/csv")}).status_code == 400
+    assert CLIENT.post("/api/process-csv",files={"file":("large.csv",b'x'*(8*1024*1024+1),"text/csv")}).status_code == 413
+    assert CLIENT.post("/api/process-csv",files={"file":("ok.csv",HEADER+"211,Part,10,2,12","text/csv")},data={"data_type":"unknown"}).status_code == 422
+
+
+def test_unspecified_power_is_unavailable_not_a_guessed_default():
+    response = CLIENT.post("/api/calculate-metrics",json={"data":sample("ahtr")})
+    assert response.status_code == 200
+    assert response.json()["metrics"]["cost_per_kw"] is None
+
+
+def test_unpriced_leaf_is_not_silently_free_but_section_headings_remain_valid():
+    rows = CSVProcessor.process_csv_data(HEADER+"211,Unknown price,-,-,-")
+    assert rows[0]["Row Type"] == "unpriced"
+    assert not analyze_cost_data(rows)["prediction_ready"]
+    section = CSVProcessor.process_csv_data(HEADER+"211,Section,-,-,-\n211A,Part,100,0,100")
+    assert section[0]["Row Type"] == "heading"
+    assert analyze_cost_data(section)["prediction_ready"]
+
+
+def test_portal_and_model_page_are_served_from_api_origin():
+    assert CLIENT.get("/").status_code == 200
+    assert "cost_models.html" in CLIENT.get("/").text
+    assert CLIENT.get("/cost_models.html").status_code == 200
+
+
+def test_warning_volume_is_bounded_while_unnumbered_costs_are_all_preserved():
+    result=CSVProcessor.process_csv_with_diagnostics(HEADER+'211,Parent,200,0,200\n'+'\n'.join(',Unnumbered,1,0,1' for _ in range(200)))
+    assert len(result['data']) == 201
+    assert len(result['warnings']) == 101
+    assert result['warning_counts']['UNCODED_DETAIL'] == 200
+    assert result['warnings'][-1]['code'] == 'ADDITIONAL_WARNINGS'

@@ -1,0 +1,1053 @@
+{
+  "checked_at_utc": "2026-10-14T23:38:12.541767+00:00",
+  "base_url": "http://127.0.0.1:8001",
+  "test": "live HTTP upload, metrics, chart and identity scenario",
+  "datasets": [
+    {
+      "file": "reference_costs/MSBR_direct_base_1970USD.csv",
+      "sha256": "729d7027dbd10dec28c1e44c3c05041a1ba829dae621c5f2ad08f03edf73fc77",
+      "price_year": 1970,
+      "checks": {
+        "row_count": true,
+        "detail_total": true,
+        "metrics_total": true,
+        "chart_total": true,
+        "chart_parts": true,
+        "single_control": true,
+        "control_total": true,
+        "source_difference": true,
+        "readiness": true,
+        "scenario_status": true,
+        "identity_total": true
+      },
+      "passed": true,
+      "analysis": {
+        "totals": {
+          "Factory Cost": 0,
+          "Materials": 107731000,
+          "Labor": 29576000,
+          "Total": 138307000
+        },
+        "input_rows": 95,
+        "cost_rows": 73,
+        "excluded_control_or_parent_rows": 22,
+        "missing_component_counts": {
+          "Factory Cost": 73,
+          "Materials": 2,
+          "Labor": 2
+        },
+        "controls": [
+          {
+            "line": 96,
+            "item": "Total direct construction cost before contingency and spare parts",
+            "reported_total": 138307000,
+            "computed_total": 138307000,
+            "difference": 0,
+            "tolerance": 73,
+            "matched": true
+          }
+        ],
+        "component_checks": [],
+        "blocking_issues": [],
+        "prediction_ready": true
+      },
+      "scenario_status": 200,
+      "scenario_result": {
+        "status": "success",
+        "estimate": {
+          "model": "reference_cost_scenario_v1",
+          "reference_total": 138307000,
+          "estimated_total": 138307000,
+          "components": {
+            "Factory Cost": 0,
+            "Materials": 107731000,
+            "Labor": 29576000
+          },
+          "unallocated_or_rounding_cost": 1000000,
+          "by_category": {
+            "Structures and Site Facilities": 26816000,
+            "Reactor Plant Equipment": 61875000,
+            "Turbine Plant Equipment": 39496000,
+            "Electrical Plant Equipment": 7460000,
+            "Miscellaneous Plant Equipment": 1660000,
+            "Special Materials": 1000000
+          },
+          "cost_per_kw": 138.307,
+          "assumptions": {
+            "capacity_ratio": 1,
+            "scaling_exponent": null,
+            "cost_index_ratio": 1,
+            "currency": "USD",
+            "cost_scope": "custom",
+            "reference_cost_index": 1,
+            "target_cost_index": 1,
+            "reference_capacity_mw": 1000.0,
+            "target_capacity_mw": 1000.0,
+            "min_scale_ratio": null,
+            "max_scale_ratio": null,
+            "scaling_source": null,
+            "component_multipliers": {
+              "Factory Cost": 1,
+              "Materials": 1,
+              "Labor": 1,
+              "Total": 1
+            },
+            "reference_year": 1970,
+            "target_year": 1970
+          },
+          "scenario_range": null,
+          "sensitivity": [
+            {
+              "driver": "Factory Cost",
+              "change_fraction": 0.1,
+              "low": 138307000,
+              "high": 138307000
+            },
+            {
+              "driver": "Materials",
+              "change_fraction": 0.1,
+              "low": 127533900,
+              "high": 149080100
+            },
+            {
+              "driver": "Labor",
+              "change_fraction": 0.1,
+              "low": 135349400,
+              "high": 141264600
+            }
+          ],
+          "analysis": {
+            "totals": {
+              "Factory Cost": 0,
+              "Materials": 107731000,
+              "Labor": 29576000,
+              "Total": 138307000
+            },
+            "input_rows": 95,
+            "cost_rows": 73,
+            "excluded_control_or_parent_rows": 22,
+            "missing_component_counts": {
+              "Factory Cost": 73,
+              "Materials": 2,
+              "Labor": 2
+            },
+            "controls": [
+              {
+                "line": 96,
+                "item": "Total direct construction cost before contingency and spare parts",
+                "reported_total": 138307000,
+                "computed_total": 138307000,
+                "difference": 0,
+                "tolerance": 73,
+                "matched": true
+              }
+            ],
+            "component_checks": [],
+            "blocking_issues": [],
+            "prediction_ready": true
+          },
+          "validation": {
+            "status": "assumption_based",
+            "measured_prediction_error": null,
+            "message": "Not trained on project outcomes. Scaling assumptions and cost indices must come from comparable evidence."
+          }
+        }
+      }
+    },
+    {
+      "file": "reference_costs/AHTR_direct_2011USD.csv",
+      "sha256": "047bab009d7e5f2c383eb2b0c584aea51af1c3f798af96b798874a5c55ed1338",
+      "price_year": 2011,
+      "checks": {
+        "row_count": true,
+        "detail_total": true,
+        "metrics_total": true,
+        "chart_total": true,
+        "chart_parts": true,
+        "single_control": true,
+        "control_total": true,
+        "source_difference": true,
+        "readiness": true,
+        "scenario_status": true,
+        "identity_total": true
+      },
+      "passed": true,
+      "analysis": {
+        "totals": {
+          "Factory Cost": 0,
+          "Materials": 0,
+          "Labor": 0,
+          "Total": 2390848619
+        },
+        "input_rows": 43,
+        "cost_rows": 36,
+        "excluded_control_or_parent_rows": 7,
+        "missing_component_counts": {
+          "Factory Cost": 36,
+          "Materials": 36,
+          "Labor": 36
+        },
+        "controls": [
+          {
+            "line": 44,
+            "item": "Total direct costs",
+            "reported_total": 2390848620,
+            "computed_total": 2390848619,
+            "difference": 1,
+            "tolerance": 36,
+            "matched": true
+          }
+        ],
+        "component_checks": [],
+        "blocking_issues": [],
+        "prediction_ready": true
+      },
+      "scenario_status": 200,
+      "scenario_result": {
+        "status": "success",
+        "estimate": {
+          "model": "reference_cost_scenario_v1",
+          "reference_total": 2390848619,
+          "estimated_total": 2390848619,
+          "components": {
+            "Factory Cost": 0,
+            "Materials": 0,
+            "Labor": 0
+          },
+          "unallocated_or_rounding_cost": 2390848619,
+          "by_category": {
+            "Structures and Site Facilities": 450257751,
+            "Reactor Plant Equipment": 818006909,
+            "Turbine Plant Equipment": 430900268,
+            "Electrical Plant Equipment": 171974536,
+            "Account Group 25": 109042060,
+            "Account Group 26": 113084556,
+            "Other": 297582539
+          },
+          "cost_per_kw": 1562.6461562091504,
+          "assumptions": {
+            "capacity_ratio": 1,
+            "scaling_exponent": null,
+            "cost_index_ratio": 1,
+            "currency": "USD",
+            "cost_scope": "direct_construction",
+            "reference_cost_index": 1,
+            "target_cost_index": 1,
+            "reference_capacity_mw": 1530.0,
+            "target_capacity_mw": 1530.0,
+            "min_scale_ratio": null,
+            "max_scale_ratio": null,
+            "scaling_source": null,
+            "component_multipliers": {
+              "Factory Cost": 1,
+              "Materials": 1,
+              "Labor": 1,
+              "Total": 1
+            },
+            "reference_year": 2011,
+            "target_year": 2011
+          },
+          "scenario_range": null,
+          "sensitivity": [
+            {
+              "driver": "Factory Cost",
+              "change_fraction": 0.1,
+              "low": 2390848619,
+              "high": 2390848619
+            },
+            {
+              "driver": "Materials",
+              "change_fraction": 0.1,
+              "low": 2390848619,
+              "high": 2390848619
+            },
+            {
+              "driver": "Labor",
+              "change_fraction": 0.1,
+              "low": 2390848619,
+              "high": 2390848619
+            }
+          ],
+          "analysis": {
+            "totals": {
+              "Factory Cost": 0,
+              "Materials": 0,
+              "Labor": 0,
+              "Total": 2390848619
+            },
+            "input_rows": 43,
+            "cost_rows": 36,
+            "excluded_control_or_parent_rows": 7,
+            "missing_component_counts": {
+              "Factory Cost": 36,
+              "Materials": 36,
+              "Labor": 36
+            },
+            "controls": [
+              {
+                "line": 44,
+                "item": "Total direct costs",
+                "reported_total": 2390848620,
+                "computed_total": 2390848619,
+                "difference": 1,
+                "tolerance": 36,
+                "matched": true
+              }
+            ],
+            "component_checks": [],
+            "blocking_issues": [],
+            "prediction_ready": true
+          },
+          "validation": {
+            "status": "assumption_based",
+            "measured_prediction_error": null,
+            "message": "Not trained on project outcomes. Scaling assumptions and cost indices must come from comparable evidence."
+          }
+        }
+      }
+    },
+    {
+      "file": "reference_costs/PWR12_BE_direct_2011USD.csv",
+      "sha256": "f3454f57e3ffc3b17b030bcad32881e96ee0465dbc58df92fbfed9da8b110ee2",
+      "price_year": 2011,
+      "checks": {
+        "row_count": true,
+        "detail_total": true,
+        "metrics_total": true,
+        "chart_total": true,
+        "chart_parts": true,
+        "single_control": true,
+        "control_total": true,
+        "source_difference": true,
+        "readiness": true,
+        "scenario_status": true,
+        "identity_total": true
+      },
+      "passed": true,
+      "analysis": {
+        "totals": {
+          "Factory Cost": 0,
+          "Materials": 0,
+          "Labor": 0,
+          "Total": 2170982956
+        },
+        "input_rows": 43,
+        "cost_rows": 36,
+        "excluded_control_or_parent_rows": 7,
+        "missing_component_counts": {
+          "Factory Cost": 36,
+          "Materials": 36,
+          "Labor": 36
+        },
+        "controls": [
+          {
+            "line": 44,
+            "item": "Total direct costs",
+            "reported_total": 2170982957,
+            "computed_total": 2170982956,
+            "difference": 1,
+            "tolerance": 36,
+            "matched": true
+          }
+        ],
+        "component_checks": [],
+        "blocking_issues": [],
+        "prediction_ready": true
+      },
+      "scenario_status": 200,
+      "scenario_result": {
+        "status": "success",
+        "estimate": {
+          "model": "reference_cost_scenario_v1",
+          "reference_total": 2170982956,
+          "estimated_total": 2170982956,
+          "components": {
+            "Factory Cost": 0,
+            "Materials": 0,
+            "Labor": 0
+          },
+          "unallocated_or_rounding_cost": 2170982956,
+          "by_category": {
+            "Structures and Site Facilities": 481785835,
+            "Reactor Plant Equipment": 727315635,
+            "Turbine Plant Equipment": 537068078,
+            "Electrical Plant Equipment": 195174536,
+            "Account Group 25": 117554316,
+            "Account Group 26": 112084556,
+            "Other": 0
+          },
+          "cost_per_kw": 1897.712374125874,
+          "assumptions": {
+            "capacity_ratio": 1,
+            "scaling_exponent": null,
+            "cost_index_ratio": 1,
+            "currency": "USD",
+            "cost_scope": "direct_construction",
+            "reference_cost_index": 1,
+            "target_cost_index": 1,
+            "reference_capacity_mw": 1144.0,
+            "target_capacity_mw": 1144.0,
+            "min_scale_ratio": null,
+            "max_scale_ratio": null,
+            "scaling_source": null,
+            "component_multipliers": {
+              "Factory Cost": 1,
+              "Materials": 1,
+              "Labor": 1,
+              "Total": 1
+            },
+            "reference_year": 2011,
+            "target_year": 2011
+          },
+          "scenario_range": null,
+          "sensitivity": [
+            {
+              "driver": "Factory Cost",
+              "change_fraction": 0.1,
+              "low": 2170982956,
+              "high": 2170982956
+            },
+            {
+              "driver": "Materials",
+              "change_fraction": 0.1,
+              "low": 2170982956,
+              "high": 2170982956
+            },
+            {
+              "driver": "Labor",
+              "change_fraction": 0.1,
+              "low": 2170982956,
+              "high": 2170982956
+            }
+          ],
+          "analysis": {
+            "totals": {
+              "Factory Cost": 0,
+              "Materials": 0,
+              "Labor": 0,
+              "Total": 2170982956
+            },
+            "input_rows": 43,
+            "cost_rows": 36,
+            "excluded_control_or_parent_rows": 7,
+            "missing_component_counts": {
+              "Factory Cost": 36,
+              "Materials": 36,
+              "Labor": 36
+            },
+            "controls": [
+              {
+                "line": 44,
+                "item": "Total direct costs",
+                "reported_total": 2170982957,
+                "computed_total": 2170982956,
+                "difference": 1,
+                "tolerance": 36,
+                "matched": true
+              }
+            ],
+            "component_checks": [],
+            "blocking_issues": [],
+            "prediction_ready": true
+          },
+          "validation": {
+            "status": "assumption_based",
+            "measured_prediction_error": null,
+            "message": "Not trained on project outcomes. Scaling assumptions and cost indices must come from comparable evidence."
+          }
+        }
+      }
+    },
+    {
+      "file": "reference_costs/PWR12_BE_components_2011USD.csv",
+      "sha256": "7d7d8e75baf357467bdc4cc66ebd9e8d5661f5d4d8ff2adde5fcb75fd41c578a",
+      "price_year": 2011,
+      "checks": {
+        "row_count": true,
+        "detail_total": true,
+        "metrics_total": true,
+        "chart_total": true,
+        "chart_parts": true,
+        "single_control": true,
+        "control_total": true,
+        "source_difference": true,
+        "readiness": true,
+        "scenario_status": true,
+        "identity_total": true
+      },
+      "passed": true,
+      "analysis": {
+        "totals": {
+          "Factory Cost": 1240645899,
+          "Materials": 262880417,
+          "Labor": 660661324,
+          "Total": 2170982955
+        },
+        "input_rows": 50,
+        "cost_rows": 48,
+        "excluded_control_or_parent_rows": 2,
+        "missing_component_counts": {
+          "Factory Cost": 1,
+          "Materials": 1,
+          "Labor": 1
+        },
+        "controls": [
+          {
+            "line": 51,
+            "item": "Total direct costs",
+            "reported_total": 2170982957,
+            "computed_total": 2170982955,
+            "difference": 2,
+            "tolerance": 48,
+            "matched": true
+          }
+        ],
+        "component_checks": [
+          {
+            "row": "row-6",
+            "difference": -1,
+            "tolerance": 44.333148,
+            "matched": true
+          },
+          {
+            "row": "row-7",
+            "difference": -1,
+            "tolerance": 34.481563,
+            "matched": true
+          },
+          {
+            "row": "row-8",
+            "difference": 1,
+            "tolerance": 23.709847,
+            "matched": true
+          },
+          {
+            "row": "row-10",
+            "difference": -1,
+            "tolerance": 43.436755,
+            "matched": true
+          },
+          {
+            "row": "row-11",
+            "difference": -1,
+            "tolerance": 15.951233,
+            "matched": true
+          },
+          {
+            "row": "row-12",
+            "difference": -1,
+            "tolerance": 3,
+            "matched": true
+          },
+          {
+            "row": "row-13",
+            "difference": 1,
+            "tolerance": 5.996314,
+            "matched": true
+          },
+          {
+            "row": "row-17",
+            "difference": 1,
+            "tolerance": 18.881194,
+            "matched": true
+          },
+          {
+            "row": "row-22",
+            "difference": -1,
+            "tolerance": 11.03177,
+            "matched": true
+          },
+          {
+            "row": "row-29",
+            "difference": -1,
+            "tolerance": 112.143626,
+            "matched": true
+          },
+          {
+            "row": "row-30",
+            "difference": -1,
+            "tolerance": 73.253448,
+            "matched": true
+          },
+          {
+            "row": "row-35",
+            "difference": 1,
+            "tolerance": 53.575666,
+            "matched": true
+          },
+          {
+            "row": "row-38",
+            "difference": -1,
+            "tolerance": 28.671079,
+            "matched": true
+          },
+          {
+            "row": "row-41",
+            "difference": -1,
+            "tolerance": 10.227326,
+            "matched": true
+          },
+          {
+            "row": "row-45",
+            "difference": -1,
+            "tolerance": 107.155788,
+            "matched": true
+          },
+          {
+            "row": "row-47",
+            "difference": 1,
+            "tolerance": 68.94157,
+            "matched": true
+          },
+          {
+            "row": "row-48",
+            "difference": -1,
+            "tolerance": 15.39611,
+            "matched": true
+          }
+        ],
+        "blocking_issues": [],
+        "prediction_ready": true
+      },
+      "scenario_status": 200,
+      "scenario_result": {
+        "status": "success",
+        "estimate": {
+          "model": "reference_cost_scenario_v1",
+          "reference_total": 2170982955,
+          "estimated_total": 2170982955,
+          "components": {
+            "Factory Cost": 1240645899,
+            "Materials": 262880417,
+            "Labor": 660661324
+          },
+          "unallocated_or_rounding_cost": 6795315,
+          "by_category": {
+            "Structures and Site Facilities": 481785834,
+            "Reactor Plant Equipment": 727315635,
+            "Turbine Plant Equipment": 537068078,
+            "Electrical Plant Equipment": 195174536,
+            "Account Group 25": 117554316,
+            "Account Group 26": 112084556
+          },
+          "cost_per_kw": 1897.7123732517482,
+          "assumptions": {
+            "capacity_ratio": 1,
+            "scaling_exponent": null,
+            "cost_index_ratio": 1,
+            "currency": "USD",
+            "cost_scope": "direct_construction",
+            "reference_cost_index": 1,
+            "target_cost_index": 1,
+            "reference_capacity_mw": 1144.0,
+            "target_capacity_mw": 1144.0,
+            "min_scale_ratio": null,
+            "max_scale_ratio": null,
+            "scaling_source": null,
+            "component_multipliers": {
+              "Factory Cost": 1,
+              "Materials": 1,
+              "Labor": 1,
+              "Total": 1
+            },
+            "reference_year": 2011,
+            "target_year": 2011
+          },
+          "scenario_range": null,
+          "sensitivity": [
+            {
+              "driver": "Factory Cost",
+              "change_fraction": 0.1,
+              "low": 2046918365.1,
+              "high": 2295047544.9
+            },
+            {
+              "driver": "Materials",
+              "change_fraction": 0.1,
+              "low": 2144694913.3,
+              "high": 2197270996.7
+            },
+            {
+              "driver": "Labor",
+              "change_fraction": 0.1,
+              "low": 2104916822.6,
+              "high": 2237049087.4
+            }
+          ],
+          "analysis": {
+            "totals": {
+              "Factory Cost": 1240645899,
+              "Materials": 262880417,
+              "Labor": 660661324,
+              "Total": 2170982955
+            },
+            "input_rows": 50,
+            "cost_rows": 48,
+            "excluded_control_or_parent_rows": 2,
+            "missing_component_counts": {
+              "Factory Cost": 1,
+              "Materials": 1,
+              "Labor": 1
+            },
+            "controls": [
+              {
+                "line": 51,
+                "item": "Total direct costs",
+                "reported_total": 2170982957,
+                "computed_total": 2170982955,
+                "difference": 2,
+                "tolerance": 48,
+                "matched": true
+              }
+            ],
+            "component_checks": [
+              {
+                "row": "row-6",
+                "difference": -1,
+                "tolerance": 44.333148,
+                "matched": true
+              },
+              {
+                "row": "row-7",
+                "difference": -1,
+                "tolerance": 34.481563,
+                "matched": true
+              },
+              {
+                "row": "row-8",
+                "difference": 1,
+                "tolerance": 23.709847,
+                "matched": true
+              },
+              {
+                "row": "row-10",
+                "difference": -1,
+                "tolerance": 43.436755,
+                "matched": true
+              },
+              {
+                "row": "row-11",
+                "difference": -1,
+                "tolerance": 15.951233,
+                "matched": true
+              },
+              {
+                "row": "row-12",
+                "difference": -1,
+                "tolerance": 3,
+                "matched": true
+              },
+              {
+                "row": "row-13",
+                "difference": 1,
+                "tolerance": 5.996314,
+                "matched": true
+              },
+              {
+                "row": "row-17",
+                "difference": 1,
+                "tolerance": 18.881194,
+                "matched": true
+              },
+              {
+                "row": "row-22",
+                "difference": -1,
+                "tolerance": 11.03177,
+                "matched": true
+              },
+              {
+                "row": "row-29",
+                "difference": -1,
+                "tolerance": 112.143626,
+                "matched": true
+              },
+              {
+                "row": "row-30",
+                "difference": -1,
+                "tolerance": 73.253448,
+                "matched": true
+              },
+              {
+                "row": "row-35",
+                "difference": 1,
+                "tolerance": 53.575666,
+                "matched": true
+              },
+              {
+                "row": "row-38",
+                "difference": -1,
+                "tolerance": 28.671079,
+                "matched": true
+              },
+              {
+                "row": "row-41",
+                "difference": -1,
+                "tolerance": 10.227326,
+                "matched": true
+              },
+              {
+                "row": "row-45",
+                "difference": -1,
+                "tolerance": 107.155788,
+                "matched": true
+              },
+              {
+                "row": "row-47",
+                "difference": 1,
+                "tolerance": 68.94157,
+                "matched": true
+              },
+              {
+                "row": "row-48",
+                "difference": -1,
+                "tolerance": 15.39611,
+                "matched": true
+              }
+            ],
+            "blocking_issues": [],
+            "prediction_ready": true
+          },
+          "validation": {
+            "status": "assumption_based",
+            "measured_prediction_error": null,
+            "message": "Not trained on project outcomes. Scaling assumptions and cost indices must come from comparable evidence."
+          }
+        }
+      }
+    },
+    {
+      "file": "reference_costs/MHTGR_SC_direct_1992USD.csv",
+      "sha256": "fa4b27d1b91f31004f6e292fab5fd3f855b8f96827b3de53a7bed0201697979b",
+      "price_year": 1992,
+      "checks": {
+        "row_count": true,
+        "detail_total": true,
+        "metrics_total": true,
+        "chart_total": true,
+        "chart_parts": true,
+        "single_control": true,
+        "control_total": true,
+        "source_difference": true,
+        "readiness": true,
+        "scenario_status": true,
+        "identity_total": true
+      },
+      "passed": true,
+      "analysis": {
+        "totals": {
+          "Factory Cost": 0,
+          "Materials": 0,
+          "Labor": 0,
+          "Total": 853230000
+        },
+        "input_rows": 8,
+        "cost_rows": 7,
+        "excluded_control_or_parent_rows": 1,
+        "missing_component_counts": {
+          "Factory Cost": 7,
+          "Materials": 7,
+          "Labor": 7
+        },
+        "controls": [
+          {
+            "line": 9,
+            "item": "Total direct costs",
+            "reported_total": 853230000,
+            "computed_total": 853230000,
+            "difference": 0,
+            "tolerance": 7,
+            "matched": true
+          }
+        ],
+        "component_checks": [],
+        "blocking_issues": [],
+        "prediction_ready": true
+      },
+      "scenario_status": 200,
+      "scenario_result": {
+        "status": "success",
+        "estimate": {
+          "model": "reference_cost_scenario_v1",
+          "reference_total": 853230000,
+          "estimated_total": 853230000,
+          "components": {
+            "Factory Cost": 0,
+            "Materials": 0,
+            "Labor": 0
+          },
+          "unallocated_or_rounding_cost": 853230000,
+          "by_category": {
+            "Land and Structures": 2000000,
+            "Structures and Site Facilities": 150070000,
+            "Reactor Plant Equipment": 423230000,
+            "Turbine Plant Equipment": 155660000,
+            "Electrical Plant Equipment": 51930000,
+            "Account Group 25": 40170000,
+            "Account Group 26": 30170000
+          },
+          "cost_per_kw": null,
+          "assumptions": {
+            "capacity_ratio": 1,
+            "scaling_exponent": null,
+            "cost_index_ratio": 1,
+            "currency": "USD",
+            "cost_scope": "direct_construction",
+            "reference_cost_index": 1,
+            "target_cost_index": 1,
+            "reference_capacity_mw": null,
+            "target_capacity_mw": null,
+            "min_scale_ratio": null,
+            "max_scale_ratio": null,
+            "scaling_source": null,
+            "component_multipliers": {
+              "Factory Cost": 1,
+              "Materials": 1,
+              "Labor": 1,
+              "Total": 1
+            },
+            "reference_year": 1992,
+            "target_year": 1992
+          },
+          "scenario_range": null,
+          "sensitivity": [
+            {
+              "driver": "Factory Cost",
+              "change_fraction": 0.1,
+              "low": 853230000,
+              "high": 853230000
+            },
+            {
+              "driver": "Materials",
+              "change_fraction": 0.1,
+              "low": 853230000,
+              "high": 853230000
+            },
+            {
+              "driver": "Labor",
+              "change_fraction": 0.1,
+              "low": 853230000,
+              "high": 853230000
+            }
+          ],
+          "analysis": {
+            "totals": {
+              "Factory Cost": 0,
+              "Materials": 0,
+              "Labor": 0,
+              "Total": 853230000
+            },
+            "input_rows": 8,
+            "cost_rows": 7,
+            "excluded_control_or_parent_rows": 1,
+            "missing_component_counts": {
+              "Factory Cost": 7,
+              "Materials": 7,
+              "Labor": 7
+            },
+            "controls": [
+              {
+                "line": 9,
+                "item": "Total direct costs",
+                "reported_total": 853230000,
+                "computed_total": 853230000,
+                "difference": 0,
+                "tolerance": 7,
+                "matched": true
+              }
+            ],
+            "component_checks": [],
+            "blocking_issues": [],
+            "prediction_ready": true
+          },
+          "validation": {
+            "status": "assumption_based",
+            "measured_prediction_error": null,
+            "message": "Not trained on project outcomes. Scaling assumptions and cost indices must come from comparable evidence."
+          }
+        }
+      }
+    },
+    {
+      "file": "validation_cases/MSBR_reported_direct_1970USD_mismatch.csv",
+      "sha256": "83f0dc804031e424d23fe5fbe964e9ffbeb774608c25f27905c5bb0e56d62585",
+      "price_year": 1970,
+      "checks": {
+        "row_count": true,
+        "detail_total": true,
+        "metrics_total": true,
+        "chart_total": true,
+        "chart_parts": true,
+        "single_control": true,
+        "control_total": true,
+        "source_difference": true,
+        "readiness": true,
+        "scenario_status": true,
+        "blocks_unreconciled_reference": true
+      },
+      "passed": true,
+      "analysis": {
+        "totals": {
+          "Factory Cost": 0,
+          "Materials": 118829000,
+          "Labor": 32363000,
+          "Total": 152186000
+        },
+        "input_rows": 7,
+        "cost_rows": 6,
+        "excluded_control_or_parent_rows": 1,
+        "missing_component_counts": {
+          "Factory Cost": 6,
+          "Materials": 1,
+          "Labor": 1
+        },
+        "controls": [
+          {
+            "line": 8,
+            "item": "Total direct construction cost (reported, unreconciled)",
+            "reported_total": 152305000,
+            "computed_total": 152186000,
+            "difference": 119000,
+            "tolerance": 6,
+            "matched": false
+          }
+        ],
+        "component_checks": [
+          {
+            "row": "row-6",
+            "difference": -6000,
+            "tolerance": 2,
+            "matched": false
+          }
+        ],
+        "blocking_issues": [
+          {
+            "code": "COMPONENT_TOTAL_MISMATCH",
+            "message": "Cost components do not reconcile for row row-6",
+            "row": "row-6",
+            "difference": -6000,
+            "tolerance": 2,
+            "matched": false
+          },
+          {
+            "code": "SOURCE_TOTAL_MISMATCH",
+            "message": "Source total differs from retained detail by 119,000. Resolve source scope before prediction.",
+            "line": 8,
+            "item": "Total direct construction cost (reported, unreconciled)",
+            "reported_total": 152305000,
+            "computed_total": 152186000,
+            "difference": 119000,
+            "tolerance": 6,
+            "matched": false
+          }
+        ],
+        "prediction_ready": false
+      },
+      "scenario_status": 400,
+      "scenario_result": {
+        "status": "error",
+        "detail": "Reference data is not reconciled: Cost components do not reconcile for row row-6; Source total differs from retained detail by 119,000. Resolve source scope before prediction."
+      }
+    }
+  ],
+  "passed": true
+}

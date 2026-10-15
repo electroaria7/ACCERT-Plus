@@ -1,0 +1,44 @@
+﻿Account,Account Description,Factory Cost,Site Labor Cost,Site Material Cost,Total Cost
+211,Yardwork,,,,59982046
+212,Reactor containment building,,,,155606498
+213,Turbine room and heater bay,,,,55565592
+214,Security building,,,,3268692
+215,Primary auxiliary building and tunnels,,,,44333148
+216,Waste processing building,,,,34481563
+217,Fuel storage building,,,,23709847
+218,Other structures,,,,104838449
+21,Structures and improvements subtotal,,,,481785835
+221,Reactor equipment,,,,197406910
+222,Main heat transfer transport system,,,,152881006
+223,Safeguards system,,,,94361424
+224,Radwaste processing,,,,50261777
+225,Fuel handling and storage,,,,29121984
+226,Other reactor plant equipment,,,,112143626
+227,Reactor instrumentation and control,,,,73253448
+228,Reactor plant miscellaneous items,,,,17885460
+22,Reactor plant equipment,,,,727315634
+231,Turbine generator,,,,321562255
+233,Condensing systems,,,,69556766
+234,Feedwater heating system,,,,56613122
+235,Other turbine plant equipment,,,,53575666
+236,Instrumentation and control,,,,16450109
+237,Turbine plant miscellaneous items,,,,19310160
+23,Turbine plant equipment,,,,537068078
+241,Switchgear,,,,28671079
+242,Station service equipment,,,,48392131
+243,Switchboards,,,,4917355
+244,Protective equipment,,,,10227326
+245,Electric structure and wiring,,,,53524039
+246,Power and control wiring,,,,49442606
+24,Electric plant equipment,,,,195174538
+251,Structures,,,,10398528
+252,Mechanical equipment,,,,107155788
+25,Main condenser heat rejection system,,,,117554316
+261,Transportation and lifting equipment,,,,14385192
+262,"Air, water and steam service systems",,,,68941570
+263,Communications equipment,,,,15396110
+264,Furnishings and fixtures,,,,6566362
+265,Waste water treatment equipment,,,,6795322
+26,Miscellaneous plant equipment subtotal,,,,112084555
+27,Special materials (primary salt components),,,,0
+,Total direct costs,,,,2170982957

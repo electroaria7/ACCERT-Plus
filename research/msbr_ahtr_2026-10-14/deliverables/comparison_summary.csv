@@ -1,0 +1,8 @@
+﻿Dataset ID,Metric,Reported Cost,Currency,Price Year,Value Basis,Recomputed Cost,Reported Minus Recomputed,Scope and Comparability,Source ID,Source Table,Printed Page,PDF Page (1-based)
+MSBR,Total direct construction cost,152305000,USD,1970,Original reported total,152186000,119000,Final accounts21-26 include allowances. Land is indirect. Source discrepancy unresolved.,S01,D.1,179,200
+MSBR,Total capital investment,202654000,USD,1970,Original reported total,202654000,0,Reported direct152305000 plus indirect50349000; indirect includes financing items. Not overnight cost.,S01,D.1,179,200
+AHTR,Total direct costs,2390848620,USD,2011,Original reported total,2390848619,1,"Includes salt; excludes contingency, simulator and initial fuel. Preconceptual, not validated construction estimate.",S02,49,76-77,86-87
+PWR12_BE,Total direct costs,2170982957,USD,2011,Original reported total,2170982956,1,"Same-report comparison baseline, better-experience case; excludes financing.",S02,49,76-77,86-87
+HTGR,Total direct costs,853230000,USD,1992,Original reported total,853230000,0,Land included. Contingency and indirect excluded. Target/NOAK plant.,S03,3-13(c),3-32,100
+HTGR,Overnight construction costs,1450320000,USD,1992,Original reported total,1450320000,0,"Includes direct, indirect and contingency; excludes IDC.",S03,3-13(c),3-32,100
+HTGR,Total capital cost,1625930000,USD,1992,Original reported total,1625930000,0,Overnight plus175610000 IDC.,S03,3-13(c),3-32,100

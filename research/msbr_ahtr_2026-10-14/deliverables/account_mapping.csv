@@ -1,0 +1,11 @@
+﻿From Dataset,From Account,To Dataset,To Account,Item or Function,Mapping Status,Source IDs,Source Location
+MSBR_attachment,225.3,MSBR,226.3,Coolant-salt drain tanks,Confirmed OCR/code error,S01,D.1; p178
+MSBR_attachment,,MSBR,236,Turbine plant instruments and controls,Missing source code restored; identify by item and input CSV line78,S01,D.1; p179
+AHTR_attachment,232,AHTR/PWR12_BE,233,Condensing systems,Source Table49 account code differs from attachment,S02,"Tables31,49"
+AHTR_attachment,233,AHTR/PWR12_BE,234,Feedwater heating system,Source Table49 account code differs from attachment,S02,"Tables32,49"
+MSBR,25,AHTR/PWR12_BE,26,Miscellaneous plant equipment,Broad functional comparison only; subaccount content differs,S01;S02,D.1;49
+MSBR,26,AHTR,27,Special materials,Broad comparison only: MSBR inventory scope differs from AHTR primary salt,S01;S02,D.1;49
+MSBR,214,AHTR/PWR12_BE,214,Intake/discharge structures vs security building,Same numeric code has DIFFERENT meaning; do not join,S01;S02,D.1;49
+MSBR,20,HTGR,20,Land,Same item but MSBR treats it as indirect and HTGR includes it in direct,S01;S03,D.1 footnote c;3-13(c)
+HTGR,25,AHTR/PWR12_BE,26,Miscellaneous plant equipment,Broad functional comparison only,S02;S03,49;3-13(c)
+HTGR,26,AHTR/PWR12_BE,25,Heat rejection system,Broad functional comparison only; scope is not guaranteed identical,S02;S03,49;3-13(c)

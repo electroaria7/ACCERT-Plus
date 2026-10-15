@@ -1,0 +1,1723 @@
+{
+  "version": 1,
+  "price_basis": "Historical source years; no inflation or FX adjustment",
+  "datasets": [
+    {
+      "file": "MSBR_direct_base_1970USD.csv",
+      "data_type": "msbr",
+      "price_year": 1970,
+      "scope": "custom",
+      "scope_description": "Direct accounts 21-26 before contingency and spare parts; excludes land and all indirect costs.",
+      "capacity_mw": 1000,
+      "expected_detail_total": 138307000,
+      "source_control_total": 138307000,
+      "expected_difference": 0,
+      "expected_ready": true,
+      "source_url": "https://www.osti.gov/servlets/purl/4030941",
+      "source_table": "D.1",
+      "source_note": "Control is derived from the six published pre-allowance account subtotals, not the reported full TDC.",
+      "provenance": [
+        {
+          "account": "21",
+          "item": "Structures and site facilities",
+          "attachment_row": 2,
+          "printed_page": 177,
+          "pdf_page": 198
+        },
+        {
+          "account": "211",
+          "item": "Site improvements",
+          "attachment_row": 3,
+          "printed_page": 177,
+          "pdf_page": 198
+        },
+        {
+          "account": "212",
+          "item": "Reactor building",
+          "attachment_row": 4,
+          "printed_page": 177,
+          "pdf_page": 198
+        },
+        {
+          "account": "212.1",
+          "item": "Basic structure",
+          "attachment_row": 5,
+          "printed_page": 177,
+          "pdf_page": 198
+        },
+        {
+          "account": "",
+          "item": "Special materials (see Table D.3)",
+          "attachment_row": 6,
+          "printed_page": 177,
+          "pdf_page": 198
+        },
+        {
+          "account": "",
+          "item": "Stainless steel liner at $1.20/lb",
+          "attachment_row": 7,
+          "printed_page": 177,
+          "pdf_page": 198
+        },
+        {
+          "account": "",
+          "item": "Carbon steel at $0.60/lb",
+          "attachment_row": 8,
+          "printed_page": 177,
+          "pdf_page": 198
+        },
+        {
+          "account": "",
+          "item": "Insulation at $10/ft3",
+          "attachment_row": 9,
+          "printed_page": 177,
+          "pdf_page": 198
+        },
+        {
+          "account": "212.2",
+          "item": "Building services",
+          "attachment_row": 10,
+          "printed_page": 177,
+          "pdf_page": 198
+        },
+        {
+          "account": "212.3",
+          "item": "Containment structures at $2/lb",
+          "attachment_row": 11,
+          "printed_page": 177,
+          "pdf_page": 198
+        },
+        {
+          "account": "",
+          "item": "Subtotal for account 212",
+          "attachment_row": 12,
+          "printed_page": 177,
+          "pdf_page": 198
+        },
+        {
+          "account": "213",
+          "item": "Turbine building",
+          "attachment_row": 13,
+          "printed_page": 177,
+          "pdf_page": 198
+        },
+        {
+          "account": "214",
+          "item": "Intake and discharge structures",
+          "attachment_row": 14,
+          "printed_page": 177,
+          "pdf_page": 198
+        },
+        {
+          "account": "218",
+          "item": "Subtotal for account 218",
+          "attachment_row": 15,
+          "printed_page": 177,
+          "pdf_page": 198
+        },
+        {
+          "account": "218A",
+          "item": "Feedwater heater bay",
+          "attachment_row": 16,
+          "printed_page": 177,
+          "pdf_page": 198
+        },
+        {
+          "account": "218B",
+          "item": "Loading and set-down bay",
+          "attachment_row": 17,
+          "printed_page": 177,
+          "pdf_page": 198
+        },
+        {
+          "account": "218C",
+          "item": "Offices, control rooms, etc.",
+          "attachment_row": 18,
+          "printed_page": 177,
+          "pdf_page": 198
+        },
+        {
+          "account": "218D",
+          "item": "Warehouses and miscellaneous",
+          "attachment_row": 19,
+          "printed_page": 177,
+          "pdf_page": 198
+        },
+        {
+          "account": "219",
+          "item": "Heat rejection stack",
+          "attachment_row": 20,
+          "printed_page": 177,
+          "pdf_page": 198
+        },
+        {
+          "account": "22",
+          "item": "Reactor plant equipment",
+          "attachment_row": 21,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "221",
+          "item": "Reactor equipment",
+          "attachment_row": 22,
+          "printed_page": 177,
+          "pdf_page": 198
+        },
+        {
+          "account": "221.1",
+          "item": "Reactor vessel",
+          "attachment_row": 23,
+          "printed_page": 177,
+          "pdf_page": 198
+        },
+        {
+          "account": "221.2",
+          "item": "Control rods",
+          "attachment_row": 24,
+          "printed_page": 177,
+          "pdf_page": 198
+        },
+        {
+          "account": "221.3",
+          "item": "Graphite (see Table D.5)",
+          "attachment_row": 25,
+          "printed_page": 177,
+          "pdf_page": 198
+        },
+        {
+          "account": "222",
+          "item": "Main heat transfer system",
+          "attachment_row": 26,
+          "printed_page": 177,
+          "pdf_page": 198
+        },
+        {
+          "account": "222.11",
+          "item": "Fuel-salt pumps",
+          "attachment_row": 27,
+          "printed_page": 177,
+          "pdf_page": 198
+        },
+        {
+          "account": "222.12",
+          "item": "Primary system salt piping",
+          "attachment_row": 28,
+          "printed_page": 177,
+          "pdf_page": 198
+        },
+        {
+          "account": "222.13",
+          "item": "Primary heat exchangers (see Table D.6)",
+          "attachment_row": 29,
+          "printed_page": 177,
+          "pdf_page": 198
+        },
+        {
+          "account": "222.31",
+          "item": "Coolant-salt pumps",
+          "attachment_row": 30,
+          "printed_page": 177,
+          "pdf_page": 198
+        },
+        {
+          "account": "222.32",
+          "item": "Secondary system salt piping",
+          "attachment_row": 31,
+          "printed_page": 177,
+          "pdf_page": 198
+        },
+        {
+          "account": "222.33",
+          "item": "Steam generators (see Table D.7)",
+          "attachment_row": 32,
+          "printed_page": 177,
+          "pdf_page": 198
+        },
+        {
+          "account": "",
+          "item": "Reheaters (see Table D.8)",
+          "attachment_row": 33,
+          "printed_page": 177,
+          "pdf_page": 198
+        },
+        {
+          "account": "224",
+          "item": "Radioactive waste treatment and disposal",
+          "attachment_row": 34,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "224.1",
+          "item": "Liquid waste",
+          "attachment_row": 35,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "224.2",
+          "item": "Off-gas system",
+          "attachment_row": 36,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "224.3",
+          "item": "Solid waste disposal (not fission products)",
+          "attachment_row": 37,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "225",
+          "item": "Nuclear fuel storage",
+          "attachment_row": 38,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "225.4",
+          "item": "Primary drain tank (see Table D.9)",
+          "attachment_row": 39,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "",
+          "item": "Fuel-salt storage tank (see Table D.10)",
+          "attachment_row": 40,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "",
+          "item": "Salt transfer pump and jets",
+          "attachment_row": 41,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "226",
+          "item": "Other reactor equipment",
+          "attachment_row": 42,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "226.1",
+          "item": "Inert gas systems",
+          "attachment_row": 43,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "226.2",
+          "item": "Auxiliary boiler",
+          "attachment_row": 44,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "",
+          "item": "Cell heating systems",
+          "attachment_row": 45,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "226.3",
+          "item": "Coolant-salt drain tanks (see Table D.11)",
+          "attachment_row": 46,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "226.4",
+          "item": "Coolant-salt handling",
+          "attachment_row": 47,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "226.5",
+          "item": "Coolant-salt purification system",
+          "attachment_row": 48,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "226.6",
+          "item": "Leak-detection system",
+          "attachment_row": 49,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "226.7",
+          "item": "Cell cooling system",
+          "attachment_row": 50,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "226.8",
+          "item": "Maintenance equipment (see Table D.12)",
+          "attachment_row": 51,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "227",
+          "item": "Instruments and controls",
+          "attachment_row": 52,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "23",
+          "item": "Turbine plant equipment",
+          "attachment_row": 53,
+          "printed_page": 179,
+          "pdf_page": 200
+        },
+        {
+          "account": "231",
+          "item": "Subtotal account 231",
+          "attachment_row": 54,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "231.1",
+          "item": "Turbine-generator",
+          "attachment_row": 55,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "231.2",
+          "item": "Foundations",
+          "attachment_row": 56,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "232.3",
+          "item": "Condensing water system",
+          "attachment_row": 57,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "233",
+          "item": "Condensers",
+          "attachment_row": 58,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "234",
+          "item": "Feedwater heating system",
+          "attachment_row": 59,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "234.1",
+          "item": "Regenerative feedwater heaters",
+          "attachment_row": 60,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "234.2",
+          "item": "Condensate pumps",
+          "attachment_row": 61,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "",
+          "item": "Boiler feed pumps",
+          "attachment_row": 62,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "234.3",
+          "item": "Piping and miscellaneous",
+          "attachment_row": 63,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "",
+          "item": "Feedwater and condensate",
+          "attachment_row": 64,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "",
+          "item": "Extraction steam",
+          "attachment_row": 65,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "",
+          "item": "Drains and vents",
+          "attachment_row": 66,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "",
+          "item": "Mixing chambers",
+          "attachment_row": 67,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "",
+          "item": "Pressure-booster pumps",
+          "attachment_row": 68,
+          "printed_page": 178,
+          "pdf_page": 199
+        },
+        {
+          "account": "235",
+          "item": "Other turbine plant equipment",
+          "attachment_row": 69,
+          "printed_page": 179,
+          "pdf_page": 200
+        },
+        {
+          "account": "235.1",
+          "item": "Main steam piping",
+          "attachment_row": 70,
+          "printed_page": 179,
+          "pdf_page": 200
+        },
+        {
+          "account": "235.2",
+          "item": "Turbine auxiliaries",
+          "attachment_row": 71,
+          "printed_page": 179,
+          "pdf_page": 200
+        },
+        {
+          "account": "235.3",
+          "item": "Auxiliary cooling systems",
+          "attachment_row": 72,
+          "printed_page": 179,
+          "pdf_page": 200
+        },
+        {
+          "account": "235.4",
+          "item": "Makeup and treatment",
+          "attachment_row": 73,
+          "printed_page": 179,
+          "pdf_page": 200
+        },
+        {
+          "account": "235.5",
+          "item": "Condensate treatment",
+          "attachment_row": 74,
+          "printed_page": 179,
+          "pdf_page": 200
+        },
+        {
+          "account": "235.6",
+          "item": "Central lubrication system",
+          "attachment_row": 75,
+          "printed_page": 179,
+          "pdf_page": 200
+        },
+        {
+          "account": "235.7",
+          "item": "Reheat steam preheaters (see Table D.13)",
+          "attachment_row": 76,
+          "printed_page": 179,
+          "pdf_page": 200
+        },
+        {
+          "account": "236",
+          "item": "Turbine plant instruments and controls",
+          "attachment_row": 77,
+          "printed_page": 179,
+          "pdf_page": 200
+        },
+        {
+          "account": "24",
+          "item": "Electric plant equipment",
+          "attachment_row": 78,
+          "printed_page": 179,
+          "pdf_page": 200
+        },
+        {
+          "account": "241",
+          "item": "Switchgear",
+          "attachment_row": 79,
+          "printed_page": 179,
+          "pdf_page": 200
+        },
+        {
+          "account": "241.1",
+          "item": "Generator circuits",
+          "attachment_row": 80,
+          "printed_page": 179,
+          "pdf_page": 200
+        },
+        {
+          "account": "241.2",
+          "item": "Station service",
+          "attachment_row": 81,
+          "printed_page": 179,
+          "pdf_page": 200
+        },
+        {
+          "account": "242",
+          "item": "Station service",
+          "attachment_row": 82,
+          "printed_page": 179,
+          "pdf_page": 200
+        },
+        {
+          "account": "243",
+          "item": "Switchboards",
+          "attachment_row": 83,
+          "printed_page": 179,
+          "pdf_page": 200
+        },
+        {
+          "account": "244",
+          "item": "Protective equipment",
+          "attachment_row": 84,
+          "printed_page": 179,
+          "pdf_page": 200
+        },
+        {
+          "account": "245",
+          "item": "Electric structures",
+          "attachment_row": 85,
+          "printed_page": 179,
+          "pdf_page": 200
+        },
+        {
+          "account": "246",
+          "item": "Wiring",
+          "attachment_row": 86,
+          "printed_page": 179,
+          "pdf_page": 200
+        },
+        {
+          "account": "25",
+          "item": "Miscellaneous plant equipment",
+          "attachment_row": 87,
+          "printed_page": 179,
+          "pdf_page": 200
+        },
+        {
+          "account": "251",
+          "item": "Turbine plant hoists",
+          "attachment_row": 88,
+          "printed_page": 179,
+          "pdf_page": 200
+        },
+        {
+          "account": "252",
+          "item": "Air and water services",
+          "attachment_row": 89,
+          "printed_page": 179,
+          "pdf_page": 200
+        },
+        {
+          "account": "253",
+          "item": "Communications",
+          "attachment_row": 90,
+          "printed_page": 179,
+          "pdf_page": 200
+        },
+        {
+          "account": "254",
+          "item": "Furnishing and fixtures",
+          "attachment_row": 91,
+          "printed_page": 179,
+          "pdf_page": 200
+        },
+        {
+          "account": "26",
+          "item": "Special materials",
+          "attachment_row": 92,
+          "printed_page": 179,
+          "pdf_page": 200
+        },
+        {
+          "account": "264",
+          "item": "Coolant-salt inventory",
+          "attachment_row": 93,
+          "printed_page": 179,
+          "pdf_page": 200
+        },
+        {
+          "account": "265",
+          "item": "Miscellaneous special materials",
+          "attachment_row": 94,
+          "printed_page": 179,
+          "pdf_page": 200
+        },
+        {
+          "account": "",
+          "item": "Subtotal for account 26",
+          "attachment_row": 95,
+          "printed_page": 179,
+          "pdf_page": 200
+        }
+      ],
+      "path": "reference_costs/MSBR_direct_base_1970USD.csv",
+      "input_rows": 95,
+      "identity_settings": {
+        "currency": "USD",
+        "cost_scope": "custom",
+        "reference_year": 1970,
+        "target_year": 1970,
+        "reference_cost_index": 1,
+        "target_cost_index": 1,
+        "reference_capacity_mw": 1000,
+        "target_capacity_mw": 1000,
+        "component_multipliers": {
+          "Factory Cost": 1,
+          "Materials": 1,
+          "Labor": 1,
+          "Total": 1
+        }
+      }
+    },
+    {
+      "file": "AHTR_direct_2011USD.csv",
+      "data_type": "ahtr",
+      "price_year": 2011,
+      "scope": "direct_construction",
+      "scope_description": "Table 49 direct costs; no indirect costs, contingency, simulator or initial fuel.",
+      "capacity_mw": 1530,
+      "expected_detail_total": 2390848619,
+      "source_control_total": 2390848620,
+      "expected_difference": 1,
+      "expected_ready": true,
+      "source_url": "https://info.ornl.gov/sites/publications/files/Pub32466.pdf",
+      "source_table": "49",
+      "source_note": "Illustrative preconceptual comparison; arithmetic readiness does not validate an AHTR construction estimate.",
+      "provenance": [
+        {
+          "account": "211",
+          "item": "Yardwork",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "212",
+          "item": "Reactor containment building",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "213",
+          "item": "Turbine room and heater bay",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "214",
+          "item": "Security building",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "215",
+          "item": "Primary auxiliary building and tunnels",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "216",
+          "item": "Waste processing building",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "217",
+          "item": "Fuel storage building",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "218",
+          "item": "Other structures",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "21",
+          "item": "Structures and improvements subtotal",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "221",
+          "item": "Reactor equipment",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "222",
+          "item": "Main heat transfer transport system",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "223",
+          "item": "Safeguards system",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "224",
+          "item": "Radwaste processing",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "225",
+          "item": "Fuel handling and storage",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "226",
+          "item": "Other reactor plant equipment",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "227",
+          "item": "Reactor instrumentation and control",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "228",
+          "item": "Reactor plant miscellaneous items",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "22",
+          "item": "Reactor plant equipment",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "231",
+          "item": "Turbine generator",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "233",
+          "item": "Condensing systems",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "234",
+          "item": "Feedwater heating system",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "235",
+          "item": "Other turbine plant equipment",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "236",
+          "item": "Instrumentation and control",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "237",
+          "item": "Turbine plant miscellaneous items",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "23",
+          "item": "Turbine plant equipment",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "241",
+          "item": "Switchgear",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "242",
+          "item": "Station service equipment",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "243",
+          "item": "Switchboards",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "244",
+          "item": "Protective equipment",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "245",
+          "item": "Electric structure and wiring",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "246",
+          "item": "Power and control wiring",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "24",
+          "item": "Electric plant equipment",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "251",
+          "item": "Structures",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "252",
+          "item": "Mechanical equipment",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "25",
+          "item": "Main condenser heat rejection system",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "261",
+          "item": "Transportation and lifting equipment",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "262",
+          "item": "Air, water and steam service systems",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "263",
+          "item": "Communications equipment",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "264",
+          "item": "Furnishings and fixtures",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "265",
+          "item": "Waste water treatment equipment",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "26",
+          "item": "Miscellaneous plant equipment subtotal",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "27",
+          "item": "Special materials (primary salt components)",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "",
+          "item": "Total direct costs",
+          "printed_page": 77,
+          "pdf_page": 87
+        }
+      ],
+      "path": "reference_costs/AHTR_direct_2011USD.csv",
+      "input_rows": 43,
+      "identity_settings": {
+        "currency": "USD",
+        "cost_scope": "direct_construction",
+        "reference_year": 2011,
+        "target_year": 2011,
+        "reference_cost_index": 1,
+        "target_cost_index": 1,
+        "reference_capacity_mw": 1530,
+        "target_capacity_mw": 1530,
+        "component_multipliers": {
+          "Factory Cost": 1,
+          "Materials": 1,
+          "Labor": 1,
+          "Total": 1
+        }
+      }
+    },
+    {
+      "file": "PWR12_BE_direct_2011USD.csv",
+      "data_type": "ahtr",
+      "price_year": 2011,
+      "scope": "direct_construction",
+      "scope_description": "Table 49 direct costs; no indirect costs, contingency, simulator or initial fuel.",
+      "capacity_mw": 1144,
+      "expected_detail_total": 2170982956,
+      "source_control_total": 2170982957,
+      "expected_difference": 1,
+      "expected_ready": true,
+      "source_url": "https://info.ornl.gov/sites/publications/files/Pub32466.pdf",
+      "source_table": "49",
+      "source_note": "PWR12 better-experience reference from the AHTR report, not an AHTR design.",
+      "provenance": [
+        {
+          "account": "211",
+          "item": "Yardwork",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "212",
+          "item": "Reactor containment building",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "213",
+          "item": "Turbine room and heater bay",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "214",
+          "item": "Security building",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "215",
+          "item": "Primary auxiliary building and tunnels",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "216",
+          "item": "Waste processing building",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "217",
+          "item": "Fuel storage building",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "218",
+          "item": "Other structures",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "21",
+          "item": "Structures and improvements subtotal",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "221",
+          "item": "Reactor equipment",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "222",
+          "item": "Main heat transfer transport system",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "223",
+          "item": "Safeguards system",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "224",
+          "item": "Radwaste processing",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "225",
+          "item": "Fuel handling and storage",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "226",
+          "item": "Other reactor plant equipment",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "227",
+          "item": "Reactor instrumentation and control",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "228",
+          "item": "Reactor plant miscellaneous items",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "22",
+          "item": "Reactor plant equipment",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "231",
+          "item": "Turbine generator",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "233",
+          "item": "Condensing systems",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "234",
+          "item": "Feedwater heating system",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "235",
+          "item": "Other turbine plant equipment",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "236",
+          "item": "Instrumentation and control",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "237",
+          "item": "Turbine plant miscellaneous items",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "23",
+          "item": "Turbine plant equipment",
+          "printed_page": 76,
+          "pdf_page": 86
+        },
+        {
+          "account": "241",
+          "item": "Switchgear",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "242",
+          "item": "Station service equipment",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "243",
+          "item": "Switchboards",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "244",
+          "item": "Protective equipment",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "245",
+          "item": "Electric structure and wiring",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "246",
+          "item": "Power and control wiring",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "24",
+          "item": "Electric plant equipment",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "251",
+          "item": "Structures",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "252",
+          "item": "Mechanical equipment",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "25",
+          "item": "Main condenser heat rejection system",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "261",
+          "item": "Transportation and lifting equipment",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "262",
+          "item": "Air, water and steam service systems",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "263",
+          "item": "Communications equipment",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "264",
+          "item": "Furnishings and fixtures",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "265",
+          "item": "Waste water treatment equipment",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "26",
+          "item": "Miscellaneous plant equipment subtotal",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "27",
+          "item": "Special materials (primary salt components)",
+          "printed_page": 77,
+          "pdf_page": 87
+        },
+        {
+          "account": "",
+          "item": "Total direct costs",
+          "printed_page": 77,
+          "pdf_page": 87
+        }
+      ],
+      "path": "reference_costs/PWR12_BE_direct_2011USD.csv",
+      "input_rows": 43,
+      "identity_settings": {
+        "currency": "USD",
+        "cost_scope": "direct_construction",
+        "reference_year": 2011,
+        "target_year": 2011,
+        "reference_cost_index": 1,
+        "target_cost_index": 1,
+        "reference_capacity_mw": 1144,
+        "target_capacity_mw": 1144,
+        "component_multipliers": {
+          "Factory Cost": 1,
+          "Materials": 1,
+          "Labor": 1,
+          "Total": 1
+        }
+      }
+    },
+    {
+      "file": "PWR12_BE_components_2011USD.csv",
+      "data_type": "ahtr",
+      "price_year": 2011,
+      "scope": "direct_construction",
+      "scope_description": "PWR detailed direct cost accounts; account 218 children replace its subtotal in aggregation.",
+      "capacity_mw": 1144,
+      "expected_detail_total": 2170982955,
+      "source_control_total": 2170982957,
+      "expected_difference": 2,
+      "expected_ready": true,
+      "source_url": "https://info.ornl.gov/sites/publications/files/Pub32466.pdf",
+      "source_table": "8-47;49",
+      "source_note": "Factory/site labor/site materials preserved; exact account265 components are unavailable. Printed component totals differ by rounding.",
+      "provenance": [
+        {
+          "account": "211",
+          "item": "Yardwork",
+          "printed_page": 39,
+          "pdf_page": 49
+        },
+        {
+          "account": "212",
+          "item": "Reactor containment building",
+          "printed_page": 40,
+          "pdf_page": 50
+        },
+        {
+          "account": "213",
+          "item": "Turbine room and heater bay",
+          "printed_page": 41,
+          "pdf_page": 51
+        },
+        {
+          "account": "214",
+          "item": "Security building",
+          "printed_page": 41,
+          "pdf_page": 51
+        },
+        {
+          "account": "215",
+          "item": "Primary auxiliary building and tunnels",
+          "printed_page": 42,
+          "pdf_page": 52
+        },
+        {
+          "account": "216",
+          "item": "Waste processing building",
+          "printed_page": 43,
+          "pdf_page": 53
+        },
+        {
+          "account": "217",
+          "item": "Fuel storage building",
+          "printed_page": 43,
+          "pdf_page": 53
+        },
+        {
+          "account": "218",
+          "item": "Other structures",
+          "printed_page": "44-48;76",
+          "pdf_page": "54-58;86"
+        },
+        {
+          "account": "218A",
+          "item": "Control and diesel generator building",
+          "printed_page": 44,
+          "pdf_page": 54
+        },
+        {
+          "account": "218B",
+          "item": "Administration and service building",
+          "printed_page": 45,
+          "pdf_page": 55
+        },
+        {
+          "account": "218D",
+          "item": "Fire pump house",
+          "printed_page": 47,
+          "pdf_page": 57
+        },
+        {
+          "account": "218E",
+          "item": "Emergency feed pump building",
+          "printed_page": 46,
+          "pdf_page": 56
+        },
+        {
+          "account": "218F",
+          "item": "Manway tunnels (RCA tunnels)",
+          "printed_page": 47,
+          "pdf_page": 57
+        },
+        {
+          "account": "218G",
+          "item": "Electrical tunnels",
+          "printed_page": 47,
+          "pdf_page": 57
+        },
+        {
+          "account": "218H",
+          "item": "Non-essential switchgear building",
+          "printed_page": 47,
+          "pdf_page": 57
+        },
+        {
+          "account": "218J",
+          "item": "Main steam and feedwater pipe enclosure",
+          "printed_page": 45,
+          "pdf_page": 55
+        },
+        {
+          "account": "218K",
+          "item": "Pipe tunnels",
+          "printed_page": 48,
+          "pdf_page": 58
+        },
+        {
+          "account": "218L",
+          "item": "Technical support center",
+          "printed_page": 48,
+          "pdf_page": 58
+        },
+        {
+          "account": "218P",
+          "item": "Containment equipment hatch and missile shield",
+          "printed_page": 48,
+          "pdf_page": 58
+        },
+        {
+          "account": "218S",
+          "item": "Waste water treatment",
+          "printed_page": 48,
+          "pdf_page": 58
+        },
+        {
+          "account": "218T",
+          "item": "Ultimate heat sink structure",
+          "printed_page": 46,
+          "pdf_page": 56
+        },
+        {
+          "account": "218V",
+          "item": "Control room emergency air intake structure",
+          "printed_page": 48,
+          "pdf_page": 58
+        },
+        {
+          "account": "221",
+          "item": "Reactor equipment",
+          "printed_page": 51,
+          "pdf_page": 61
+        },
+        {
+          "account": "222",
+          "item": "Main heat transfer transport system",
+          "printed_page": 53,
+          "pdf_page": 63
+        },
+        {
+          "account": "223",
+          "item": "Safeguards system",
+          "printed_page": 55,
+          "pdf_page": 65
+        },
+        {
+          "account": "224",
+          "item": "Radwaste processing",
+          "printed_page": 56,
+          "pdf_page": 66
+        },
+        {
+          "account": "225",
+          "item": "Fuel handling and storage",
+          "printed_page": 57,
+          "pdf_page": 67
+        },
+        {
+          "account": "226",
+          "item": "Other reactor plant equipment",
+          "printed_page": 58,
+          "pdf_page": 68
+        },
+        {
+          "account": "227",
+          "item": "Reactor instrumentation and control",
+          "printed_page": 60,
+          "pdf_page": 70
+        },
+        {
+          "account": "228",
+          "item": "Reactor plant miscellaneous items",
+          "printed_page": 60,
+          "pdf_page": 70
+        },
+        {
+          "account": "231",
+          "item": "Turbine generator",
+          "printed_page": 64,
+          "pdf_page": 74
+        },
+        {
+          "account": "233",
+          "item": "Condensing systems",
+          "printed_page": 64,
+          "pdf_page": 74
+        },
+        {
+          "account": "234",
+          "item": "Feedwater heating system",
+          "printed_page": 65,
+          "pdf_page": 75
+        },
+        {
+          "account": "235",
+          "item": "Other turbine plant equipment",
+          "printed_page": 65,
+          "pdf_page": 75
+        },
+        {
+          "account": "236",
+          "item": "Instrumentation and control",
+          "printed_page": 66,
+          "pdf_page": 76
+        },
+        {
+          "account": "237",
+          "item": "Turbine plant miscellaneous items",
+          "printed_page": 66,
+          "pdf_page": 76
+        },
+        {
+          "account": "241",
+          "item": "Switchgear",
+          "printed_page": 67,
+          "pdf_page": 77
+        },
+        {
+          "account": "242",
+          "item": "Station service equipment",
+          "printed_page": 68,
+          "pdf_page": 78
+        },
+        {
+          "account": "243",
+          "item": "Switchboards",
+          "printed_page": 69,
+          "pdf_page": 79
+        },
+        {
+          "account": "244",
+          "item": "Protective equipment",
+          "printed_page": 69,
+          "pdf_page": 79
+        },
+        {
+          "account": "245",
+          "item": "Electric structure and wiring",
+          "printed_page": 70,
+          "pdf_page": 80
+        },
+        {
+          "account": "246",
+          "item": "Power and control wiring",
+          "printed_page": 70,
+          "pdf_page": 80
+        },
+        {
+          "account": "251",
+          "item": "Structures",
+          "printed_page": 71,
+          "pdf_page": 81
+        },
+        {
+          "account": "252",
+          "item": "Mechanical equipment",
+          "printed_page": 72,
+          "pdf_page": 82
+        },
+        {
+          "account": "261",
+          "item": "Transportation and lifting equipment",
+          "printed_page": 72,
+          "pdf_page": 82
+        },
+        {
+          "account": "262",
+          "item": "Air, water and steam service systems",
+          "printed_page": 73,
+          "pdf_page": 83
+        },
+        {
+          "account": "263",
+          "item": "Communications equipment",
+          "printed_page": 74,
+          "pdf_page": 84
+        },
+        {
+          "account": "264",
+          "item": "Furnishings and fixtures",
+          "printed_page": 74,
+          "pdf_page": 84
+        },
+        {
+          "account": "265",
+          "item": "Waste water treatment equipment",
+          "printed_page": "74;77",
+          "pdf_page": "84;87"
+        }
+      ],
+      "path": "reference_costs/PWR12_BE_components_2011USD.csv",
+      "input_rows": 50,
+      "identity_settings": {
+        "currency": "USD",
+        "cost_scope": "direct_construction",
+        "reference_year": 2011,
+        "target_year": 2011,
+        "reference_cost_index": 1,
+        "target_cost_index": 1,
+        "reference_capacity_mw": 1144,
+        "target_capacity_mw": 1144,
+        "component_multipliers": {
+          "Factory Cost": 1,
+          "Materials": 1,
+          "Labor": 1,
+          "Total": 1
+        }
+      }
+    },
+    {
+      "file": "MHTGR_SC_direct_1992USD.csv",
+      "data_type": "ahtr",
+      "price_year": 1992,
+      "scope": "direct_construction",
+      "scope_description": "Target/NOAK direct accounts20-26, including land; excludes indirect costs and contingency.",
+      "capacity_mw": null,
+      "expected_detail_total": 853230000,
+      "source_control_total": 853230000,
+      "expected_difference": 0,
+      "expected_ready": true,
+      "source_url": "https://digital.library.unt.edu/ark:/67531/metadc1396066/m2/1/high_res_d/10198837.pdf",
+      "source_table": "3-13(c)",
+      "source_note": "The AHTR choice identifies the six-column layout only. MHTGR-SC net capacity differs between source sections (692/693 MWe); omitted from scenario test.",
+      "provenance": [
+        {
+          "account": "20",
+          "item": "Land & land rights",
+          "printed_page": "3-32",
+          "pdf_page": 100
+        },
+        {
+          "account": "21",
+          "item": "Structures & improvements",
+          "printed_page": "3-32",
+          "pdf_page": 100
+        },
+        {
+          "account": "22",
+          "item": "Reactor plant equipment",
+          "printed_page": "3-32",
+          "pdf_page": 100
+        },
+        {
+          "account": "23",
+          "item": "Turbine plant equipment",
+          "printed_page": "3-32",
+          "pdf_page": 100
+        },
+        {
+          "account": "24",
+          "item": "Electric plant equipment",
+          "printed_page": "3-32",
+          "pdf_page": 100
+        },
+        {
+          "account": "25",
+          "item": "Miscellaneous plant equipment",
+          "printed_page": "3-32",
+          "pdf_page": 100
+        },
+        {
+          "account": "26",
+          "item": "Heat rejection system",
+          "printed_page": "3-32",
+          "pdf_page": 100
+        }
+      ],
+      "path": "reference_costs/MHTGR_SC_direct_1992USD.csv",
+      "input_rows": 8,
+      "identity_settings": {
+        "currency": "USD",
+        "cost_scope": "direct_construction",
+        "reference_year": 1992,
+        "target_year": 1992,
+        "reference_cost_index": 1,
+        "target_cost_index": 1,
+        "component_multipliers": {
+          "Factory Cost": 1,
+          "Materials": 1,
+          "Labor": 1,
+          "Total": 1
+        }
+      }
+    },
+    {
+      "file": "MSBR_reported_direct_1970USD_mismatch.csv",
+      "validation_case": true,
+      "data_type": "msbr",
+      "price_year": 1970,
+      "scope": "direct_construction",
+      "scope_description": "Published final account totals with contingency/spares; unresolved source arithmetic deliberately retained.",
+      "capacity_mw": 1000,
+      "expected_detail_total": 152186000,
+      "source_control_total": 152305000,
+      "expected_difference": 119000,
+      "expected_ready": false,
+      "source_url": "https://www.osti.gov/servlets/purl/4030941",
+      "source_table": "D.1",
+      "source_note": "Negative test: must reject scenario calculation. Account25 components also differ from its printed total by USD6000.",
+      "path": "validation_cases/MSBR_reported_direct_1970USD_mismatch.csv",
+      "input_rows": 7,
+      "identity_settings": {
+        "currency": "USD",
+        "cost_scope": "direct_construction",
+        "reference_year": 1970,
+        "target_year": 1970,
+        "reference_cost_index": 1,
+        "target_cost_index": 1,
+        "reference_capacity_mw": 1000,
+        "target_capacity_mw": 1000,
+        "component_multipliers": {
+          "Factory Cost": 1,
+          "Materials": 1,
+          "Labor": 1,
+          "Total": 1
+        }
+      }
+    }
+  ]
+}
