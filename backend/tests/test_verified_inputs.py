@@ -132,6 +132,7 @@ def test_delivered_artifacts_match_published_checksums(folder):
 def test_delivered_zip_contents_match_repository_artifacts(archive, folder):
     with zipfile.ZipFile(archive) as bundle:
         assert bundle.testzip() is None
+        assert all("\\" not in member.orig_filename for member in bundle.infolist())
         expected = {line.split("  ", 1)[1] for line in (folder / "SHA256SUMS.txt").read_text(encoding="utf-8-sig").splitlines()}
         assert set(bundle.namelist()) == expected | {"SHA256SUMS.txt"}
         for name in bundle.namelist():

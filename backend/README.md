@@ -56,5 +56,8 @@ python -m backend.benchmark_input --baseline dcaa9ed
 
 Tests run without an external API server. Node.js is required for actual client
 export round-trip tests. Original supplied fixtures are in tests/fixtures/.
+Historical reference inputs are documented in [inputs/README.md](../inputs/README.md).
+Use `python -m backend.package_reference_inputs` to rebuild their ZIP with
+verified payloads and portable member paths.
 
 Original project: Daeho Chang, Argonne National Laboratory (2025).

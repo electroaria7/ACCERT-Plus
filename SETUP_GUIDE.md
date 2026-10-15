@@ -75,5 +75,7 @@ Historical source-year reference inputs, provenance, checksums and a deliberate
 reconciliation failure are documented in [inputs/README.md](inputs/README.md).
 Git preserves these hashed files without newline conversion. CI runs the backend,
 data-integrity and frontend tests on pull requests and updates to main.
+Rebuild the input ZIP with `python -m backend.package_reference_inputs`; it
+checks the published file hashes and writes portable paths without changing CSVs.
 
 Original project: Daeho Chang, Argonne National Laboratory (2025).
