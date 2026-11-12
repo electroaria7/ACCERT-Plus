@@ -21,10 +21,16 @@ On macOS/Linux, use .venv/bin/python instead.
 - Health: http://localhost:8000/api/health
 - API documentation: http://localhost:8000/api/docs
 
-The API hosts the frontend. Changing the server port does not require rewriting
-the client URL. For separate frontend hosting, configure window.ACCERT_API_BASE_URL
-and its CSP to the chosen API origin. The standalone legacy pages retain their
-original logic; use the backend-powered pages or Cost Models for this workflow.
+The API hosts the frontend. For pages served by the API itself, changing the
+server port does not require rewriting the client URL. Pages opened from
+`file://` or a `*.github.io` static host call `http://localhost:8000`; this
+fallback is fixed at port 8000, so a backend on another port needs
+`window.ACCERT_API_BASE_URL` for those pages. For any other separate frontend
+hosting, set `window.ACCERT_API_BASE_URL` to the chosen API origin. It takes
+priority over the defaults and must be set before `api-client.js` loads.
+Configure the CSP to allow that origin as well. The standalone legacy pages
+retain their original logic; use the backend-powered pages or Cost Models for
+this workflow.
 
 ## Analyze a cost file
 
@@ -45,6 +51,8 @@ capacity or price year.
 - **Scenario estimate:** explicit cost indices, capacity exponent/range/source
   and cost-component multipliers. No universal exponent or plant size is assumed.
   Optional ranges are user scenarios, not statistical confidence intervals.
+  - Optional AACE estimate class (1–5) adds a sourced typical accuracy range;
+    see [Cost models and verification](docs/COST_MODELS.md).
 - **Project calibration:** upload at least six independent comparable project
   outcomes with capacity/cost/index metadata. Inspect held-out MAE/RMSE/MAPE;
   do not treat account rows as independent training projects.
@@ -73,6 +81,11 @@ future-project accuracy still requires real independent outcomes.
 
 Historical source-year reference inputs, provenance, checksums and a deliberate
 reconciliation failure are documented in [inputs/README.md](inputs/README.md).
+The verifier (`backend/verify_reference_inputs.py`) writes its report to
+`outputs/test_results.json` by default; `outputs/` is git-ignored. The published
+`inputs/test_results.json` is replaced only when `--output
+inputs/test_results.json` is passed explicitly, and that requires regenerating
+`inputs/SHA256SUMS.txt` and the input ZIP.
 Git preserves these hashed files without newline conversion. CI runs the backend,
 data-integrity and frontend tests on pull requests and updates to main.
 Rebuild the input ZIP with `python -m backend.package_reference_inputs`; it

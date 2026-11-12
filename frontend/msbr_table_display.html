@@ -1382,13 +1382,13 @@
                 totalPercentCell.textContent = `${totalPercent.toFixed(2)}%`;
                 row.appendChild(totalPercentCell);
                 
-                // Confidence Level (1 * Total %)
-                const confidenceCell = document.createElement('td');
-                const confidenceLevel = totalPercent * 1.0; // 1 * total%
-                confidenceCell.textContent = `${confidenceLevel.toFixed(2)}%`;
-                confidenceCell.style.color = '#2ecc71';
-                confidenceCell.style.fontWeight = '600';
-                row.appendChild(confidenceCell);
+                // Share of Total (1 * Total %)
+                const shareCell = document.createElement('td');
+                const shareOfTotal = totalPercent * 1.0; // 1 * total%
+                shareCell.textContent = `${shareOfTotal.toFixed(2)}%`;
+                shareCell.style.color = '#2ecc71';
+                shareCell.style.fontWeight = '600';
+                row.appendChild(shareCell);
                 
                 // Category
                 const categoryCell = document.createElement('td');
@@ -1604,13 +1604,13 @@
                     totalPercentCell.textContent = `${totalPercent.toFixed(2)}%`;
                     headerRow.appendChild(totalPercentCell);
                     
-                    // Confidence Level (1 * Total %)
-                    const confidenceCell = document.createElement('td');
-                    const confidenceLevel = totalPercent * 1.0; // 1 * total%
-                    confidenceCell.textContent = `${confidenceLevel.toFixed(2)}%`;
-                    confidenceCell.style.color = '#2ecc71';
-                    confidenceCell.style.fontWeight = '600';
-                    headerRow.appendChild(confidenceCell);
+                    // Share of Total (1 * Total %)
+                    const shareCell = document.createElement('td');
+                    const shareOfTotal = totalPercent * 1.0; // 1 * total%
+                    shareCell.textContent = `${shareOfTotal.toFixed(2)}%`;
+                    shareCell.style.color = '#2ecc71';
+                    shareCell.style.fontWeight = '600';
+                    headerRow.appendChild(shareCell);
                     
                     tableBody.appendChild(headerRow);
                     
@@ -1720,19 +1720,19 @@
                         }
                         childRow.appendChild(childTotalPercentCell);
                         
-                        // Confidence Level (1 * Total %)
-                        const childConfidenceCell = document.createElement('td');
+                        // Share of Total (1 * Total %)
+                        const childShareCell = document.createElement('td');
                         if (child.isParent) {
-                            childConfidenceCell.textContent = '-';
-                            childConfidenceCell.style.color = '#888';
+                            childShareCell.textContent = '-';
+                            childShareCell.style.color = '#888';
                         } else {
                             const childTotalPercent = totalCost > 0 ? (child['Total'] / totalCost * 100) : 0;
-                            const childConfidenceLevel = childTotalPercent * 1.0; // 1 * total%
-                            childConfidenceCell.textContent = `${childConfidenceLevel.toFixed(2)}%`;
-                            childConfidenceCell.style.color = '#2ecc71';
-                            childConfidenceCell.style.fontWeight = '600';
+                            const childShareOfTotal = childTotalPercent * 1.0; // 1 * total%
+                            childShareCell.textContent = `${childShareOfTotal.toFixed(2)}%`;
+                            childShareCell.style.color = '#2ecc71';
+                            childShareCell.style.fontWeight = '600';
                         }
-                        childRow.appendChild(childConfidenceCell);
+                        childRow.appendChild(childShareCell);
                         
                         // Category
                         const childCategoryCell = document.createElement('td');
@@ -1832,14 +1832,14 @@
                     totalPercentCell.textContent = `${totalPercent.toFixed(1)}%`;
                     tr.appendChild(totalPercentCell);
                     
-                    // Confidence Level (1 * Total %)
-                    const confidenceCell = document.createElement('td');
-                    confidenceCell.className = 'percentage-column formatted-number';
-                    const confidenceLevel = totalPercent * 1.0; // 1 * total%
-                    confidenceCell.textContent = `${confidenceLevel.toFixed(1)}%`;
-                    confidenceCell.style.color = '#2ecc71';
-                    confidenceCell.style.fontWeight = '600';
-                    tr.appendChild(confidenceCell);
+                    // Share of Total (1 * Total %)
+                    const shareCell = document.createElement('td');
+                    shareCell.className = 'percentage-column formatted-number';
+                    const shareOfTotal = totalPercent * 1.0; // 1 * total%
+                    shareCell.textContent = `${shareOfTotal.toFixed(1)}%`;
+                    shareCell.style.color = '#2ecc71';
+                    shareCell.style.fontWeight = '600';
+                    tr.appendChild(shareCell);
                     
                     // Category
                     const categoryCell = document.createElement('td');
@@ -1861,7 +1861,7 @@
                 tableHead.innerHTML = '';
                 const headerRow = document.createElement('tr');
                 
-                const headers = ['Level', 'Account No.', 'Item', 'Materials', 'Labor', 'Total', 'Materials %', 'Labor %', 'Total %', 'Confidence Level', 'Category', 'Subcategory'];
+                const headers = ['Level', 'Account No.', 'Item', 'Materials', 'Labor', 'Total', 'Materials %', 'Labor %', 'Total %', 'Share of Total', 'Category', 'Subcategory'];
                 
                 headers.forEach((header, index) => {
                     const th = document.createElement('th');

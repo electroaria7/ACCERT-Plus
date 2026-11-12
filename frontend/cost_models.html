@@ -65,6 +65,7 @@
       <label>Low scenario multiplier (optional)<input name="low_multiplier" type="number" min="0" max="1" step="any"></label>
       <label>High scenario multiplier (optional)<input name="high_multiplier" type="number" min="1" step="any"></label>
       <label>Sensitivity change (%)<input name="sensitivity_pct" type="number" min="0.01" max="99.99" step="any" value="10" required></label>
+      <label>AACE estimate class (optional)<select name="estimate_class"><option value="">None (no accuracy range)</option><option value="5">Class 5 – conceptual / screening (0–2% definition)</option><option value="4">Class 4 – study / feasibility (1–15%)</option><option value="3">Class 3 – budget authorization (10–40%)</option><option value="2">Class 2 – control (30–75%)</option><option value="1">Class 1 – check estimate (65–100%)</option></select></label>
       <button type="submit">Calculate scenario</button>
     </form>
     <div id="scenarioResult" class="result" hidden></div>

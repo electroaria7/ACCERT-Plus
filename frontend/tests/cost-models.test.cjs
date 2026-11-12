@@ -100,6 +100,7 @@ test('scenario fields reach API and results retain assumptions',async()=>{
     assert.equal(app.calls[1].body.target_cost_index,1.2);
     assert.equal(app.calls[1].body.component_multipliers['Factory Cost'],1);
     assert.equal(app.calls[1].body.sensitivity_fraction,.1);
+    assert.equal('estimate_class' in app.calls[1].body,false);
     assert.match(app.get('scenarioResult').textContent,/180/);
     app.get('lifecycleResult').hidden=false;
     app.set('lifecycleForm','price_year',2020);app.set('lifecycleForm','electrical_output_mw',320);
@@ -109,6 +110,27 @@ test('scenario fields reach API and results retain assumptions',async()=>{
     assert.equal(app.get('lifecycleForm').elements.namedItem('price_year').value,'');
     assert.equal(app.get('lifecycleForm').elements.namedItem('electrical_output_mw').value,'');
     app.get('scenarioForm').emit('input');assert.equal(app.get('scenarioResult').hidden,true);
+});
+test('estimate class is sent as a number and the accuracy range is displayed',async()=>{
+    const accuracy_range={class:5,project_definition:'Concept screening',confidence_basis:'Intended to bracket the outcome with about 80% confidence.',narrow:{low:120,high:195},wide:{low:75,high:300},source:'AACE 18R-97 (test source)',caveats:['Caveat one text','Caveat two text']};
+    const estimate={reference_total:150,estimated_total:180,cost_per_kw:null,components:{'Factory Cost':120,Materials:36,Labor:24},validation:{message:'Assumption based'},sensitivity:[],scenario_range:null,accuracy_range};
+    const app=boot({'/api/process-csv':inputResponse(),'/api/estimate-scenario':{estimate}});await load(app);
+    app.set('scenarioForm','estimate_class','5');
+    app.get('scenarioForm').emit('submit');await app.settle();
+    assert.strictEqual(app.calls[1].body.estimate_class,5);
+    const text=app.get('scenarioResult').textContent;
+    assert.match(text,/120 to 195/);assert.match(text,/75 to 300/);assert.match(text,/80%/);
+    assert.match(text,/AACE 18R-97 \(test source\)/);assert.match(text,/Caveat one text/);assert.match(text,/Caveat two text/);
+});
+test('scenario result shows unreported components as unknown and lists the unallocated amount',async()=>{
+    const r=inputResponse();r.data[0]['Factory Cost']=null;r.analysis.totals['Factory Cost']=0;r.analysis.missing_component_counts={'Factory Cost':1,Materials:0,Labor:0};
+    const estimate={reference_total:150,estimated_total:150,cost_per_kw:null,components:{'Factory Cost':0,Materials:30,Labor:20},unallocated_or_rounding_cost:100,sensitivity:[{driver:'Factory Cost',low:150,high:150},{driver:'Materials',low:147,high:153}],validation:{message:'Assumption based'},scenario_range:null};
+    const app=boot({'/api/process-csv':r,'/api/estimate-scenario':{estimate}});await load(app);
+    app.get('scenarioForm').emit('submit');await app.settle();
+    const text=app.get('scenarioResult').textContent;
+    assert.match(text,/Factory Cost Not available Materials 30 Labor 20 Unallocated cost \/ source rounding 100/);
+    assert.doesNotMatch(text,/Factory Cost 0/);
+    assert.match(text,/Factory Cost Not available Not available Materials 147 153/);
 });
 test('missing projects are not replaced with cost-account training rows',async()=>{
     const app=boot();app.get('statisticalForm').emit('submit');await app.settle();

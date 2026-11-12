@@ -33,6 +33,17 @@ test('unknown and zero costs have distinct display and export',()=>{
     assert.match(csv,/Factory Cost/);
     assert.match(csv,/211,Test,,0,0,0/);
 });
+test('default API base URL depends on hosting origin and honours the override',()=>{
+    const base=window=>{
+        const context=vm.createContext({window});
+        vm.runInContext(source,context);
+        return vm.runInContext('accertAPI.baseURL',context);
+    };
+    const pages={protocol:'https:',hostname:'user.github.io'};
+    assert.equal(base({location:{...pages}}),'http://localhost:8000');
+    assert.equal(base({location:{...pages},ACCERT_API_BASE_URL:'https://api.example'}),'https://api.example');
+    assert.equal(base({location:{protocol:'http:',hostname:'localhost'}}),'');
+});
 test('structured validation errors remain readable',async()=>{
     const {context}=client();
     context.fetch=async()=>({ok:false,json:async()=>({detail:[{loc:['body','capacity_factor'],msg:'must be positive'}]})});

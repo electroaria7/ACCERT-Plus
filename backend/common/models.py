@@ -2,10 +2,55 @@
 
 CSV account rows are not independent project training observations. Models never
 infer plant capacity, an escalation index, or statistical confidence from them.
+An optional AACE estimate class attaches a published typical accuracy range (AACE 18R-97); it is not a statistic fitted to these rows.
 """
 import math
 from decimal import Decimal
 from .cost_data import AccountIndex, FIELDS, analyze_cost_data, decimal_value, json_number
+
+AACE_18R97_SOURCE = ("AACE International Recommended Practice No. 18R-97, Cost Estimate Classification System \u2013 "
+                     "As Applied in Engineering, Procurement, and Construction for the Process Industries, "
+                     "Rev. August 7, 2020, Table 1")
+AACE_18R97_CLASSES = {
+    5: {"project_definition": "0% to 2%", "narrow_low": Decimal("-0.20"), "narrow_high": Decimal("0.30"),
+        "wide_low": Decimal("-0.50"), "wide_high": Decimal("1.00")},
+    4: {"project_definition": "1% to 15%", "narrow_low": Decimal("-0.15"), "narrow_high": Decimal("0.20"),
+        "wide_low": Decimal("-0.30"), "wide_high": Decimal("0.50")},
+    3: {"project_definition": "10% to 40%", "narrow_low": Decimal("-0.10"), "narrow_high": Decimal("0.10"),
+        "wide_low": Decimal("-0.20"), "wide_high": Decimal("0.30")},
+    2: {"project_definition": "30% to 75%", "narrow_low": Decimal("-0.05"), "narrow_high": Decimal("0.05"),
+        "wide_low": Decimal("-0.15"), "wide_high": Decimal("0.20")},
+    1: {"project_definition": "65% to 100%", "narrow_low": Decimal("-0.03"), "narrow_high": Decimal("0.03"),
+        "wide_low": Decimal("-0.10"), "wide_high": Decimal("0.15")},
+}
+AACE_CONFIDENCE_BASIS = ("Per AACE International RP 18R-97 Rev. 2020-08-07 Table 1, these bounds are a range of ranges: "
+                         "for a typical estimate of this class with appropriate contingency (typically to a 50% probability of "
+                         "overrun versus underrun), about 80% of actual outcomes are expected to fall within an accuracy range "
+                         "lying somewhere between the narrow bounds and the wide bounds, depending on technology, complexity, "
+                         "reference data and contingency. The narrow pair is not itself an 80% interval, and outcomes may "
+                         "still fall outside these bounds.")
+AACE_CAVEATS = [
+    "Reference inputs that exclude contingency are biased low relative to the P50 basis AACE assumes, so the \u224880% coverage cannot be assumed for these bounds and errors are likely to skew upward.",
+    "For novel, complex or first-of-a-kind plants (or weak project systems), the high side may be 2\u20133 times the table high range.",
+    "Escalation, price-index and currency uncertainty are not included.",
+    "RP 18R-97 is a process-industry practice, not nuclear-specific (17R-97 is the generic RP).",
+    "This is a typical class range, not a project-specific risk analysis.",
+]
+
+
+def _accuracy_range(estimate, estimate_class):
+    if estimate_class is None:
+        return None
+    if isinstance(estimate_class, bool) or not isinstance(estimate_class, int) or not 1 <= estimate_class <= 5:
+        raise ValueError("Estimate class must be an integer from 1 to 5")
+    row = AACE_18R97_CLASSES[estimate_class]
+    def bound(pct):
+        return json_number(estimate * (1 + pct))
+    return {"class": estimate_class, "project_definition": row["project_definition"],
+            "confidence_basis": AACE_CONFIDENCE_BASIS,
+            "narrow": {"low": bound(row["narrow_low"]), "high": bound(row["narrow_high"])},
+            "wide": {"low": bound(row["wide_low"]), "high": bound(row["wide_high"])},
+            "source": AACE_18R97_SOURCE, "caveats": list(AACE_CAVEATS)}
 
 
 def _positive(value, name, allow_zero=False):
@@ -72,6 +117,7 @@ def estimate_scenario(data, settings):
             raise ValueError("Scenario bounds must enclose the base estimate")
         bounds = {"low": json_number(estimate * low), "high": json_number(estimate * high),
                   "interpretation": "User-specified scenario range, not a statistical confidence interval"}
+    accuracy_range = _accuracy_range(estimate, settings.get("estimate_class"))
     return {"model": "reference_cost_scenario_v1", "reference_total": json_number(baseline),
             "estimated_total": json_number(estimate), "components": {k: json_number(v) for k, v in components.items()},
             "unallocated_or_rounding_cost": json_number(residual),
@@ -86,7 +132,7 @@ def estimate_scenario(data, settings):
                             "scaling_source": settings.get("scaling_source"),
                             "component_multipliers": {k: json_number(v) for k,v in multipliers.items()},
                             "reference_year": settings.get("reference_year"), "target_year": settings.get("target_year")},
-            "scenario_range": bounds, "sensitivity": sensitivity, "analysis": analysis,
+            "scenario_range": bounds, "accuracy_range": accuracy_range, "sensitivity": sensitivity, "analysis": analysis,
             "validation": {"status": "assumption_based", "measured_prediction_error": None,
                            "message": "Not trained on project outcomes. Scaling assumptions and cost indices must come from comparable evidence."}}
 

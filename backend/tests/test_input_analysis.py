@@ -169,3 +169,94 @@ def test_warning_volume_is_bounded_while_unnumbered_costs_are_all_preserved():
     assert len(result['warnings']) == 101
     assert result['warning_counts']['UNCODED_DETAIL'] == 200
     assert result['warnings'][-1]['code'] == 'ADDITIONAL_WARNINGS'
+
+
+def test_unnumbered_total_and_subtotal_rows_are_controls_not_summed():
+    text = HEADER + "21,Heading,,,\n211,A,60,40,100\n212,B,30,20,50\n,Total,90,60,150\n"
+    rows = CSVProcessor.process_csv_data(text, "msbr")
+    analysis = analyze_cost_data(rows)
+    assert analysis["totals"]["Total"] == 150
+    assert [r for r in rows if r["Item"] == "Total"][0]["Row Type"] == "source_total"
+    assert analysis["prediction_ready"]
+    text = HEADER + "211,A,60,40,100\n212,B,30,20,50\n,Subtotal,90,60,150\n"
+    rows = CSVProcessor.process_csv_data(text, "msbr")
+    assert [r for r in rows if r["Item"] == "Subtotal"][0]["Row Type"] == "subtotal"
+    assert CostCalculator.calculate_totals(rows)["total_cost"] == 150
+    text = HEADER + "211,A,60,40,100\n212,B,30,20,50\n,Totals,90,60,150\n"
+    rows = CSVProcessor.process_csv_data(text, "msbr")
+    analysis = analyze_cost_data(rows)
+    assert [r for r in rows if r["Item"] == "Totals"][0]["Row Type"] == "source_total"
+    assert analysis["totals"]["Total"] == 150
+    assert analysis["prediction_ready"]
+    text = HEADER + "211,A,60,40,100\n212,B,30,20,50\n,Sub total,90,60,150\n"
+    rows = CSVProcessor.process_csv_data(text, "msbr")
+    assert [r for r in rows if r["Item"] == "Sub total"][0]["Row Type"] == "subtotal"
+    assert CostCalculator.calculate_totals(rows)["total_cost"] == 150
+
+
+@pytest.mark.parametrize("label", ["Total Indirect Costs", "Total field office labor"])
+def test_unnumbered_partial_total_label_is_subtotal_and_not_the_source_total(label):
+    text = HEADER + f"211,A,60,40,100\n212,B,30,20,50\n,{label},10,5,15\n,Total,90,60,150\n"
+    result = CSVProcessor.process_csv_with_diagnostics(text, "msbr")
+    rows = result["data"]
+    assert [r for r in rows if r["Item"] == label][0]["Row Type"] == "subtotal"
+    assert [r for r in rows if r["Item"] == "Total"][0]["Row Type"] == "source_total"
+    ambiguous = [w for w in result["warnings"] if w["code"] == "AMBIGUOUS_TOTAL_LABEL"]
+    assert [w["line"] for w in ambiguous] == [4]
+    analysis = analyze_cost_data(rows)
+    assert analysis["totals"]["Total"] == 150
+    assert len(analysis["controls"]) == 1
+    assert "SOURCE_TOTAL_MISMATCH" not in [i["code"] for i in analysis["blocking_issues"]]
+    assert analysis["prediction_ready"]
+
+
+def test_total_label_with_colon_and_case_is_source_total_without_warning():
+    text = HEADER + "211,A,60,40,100\n212,B,30,20,50\n, total: ,90,60,150\n"
+    result = CSVProcessor.process_csv_with_diagnostics(text, "msbr")
+    assert [r for r in result["data"] if r["Item"] == "total:"][0]["Row Type"] == "source_total"
+    assert not [w for w in result["warnings"] if w["code"] == "AMBIGUOUS_TOTAL_LABEL"]
+
+
+def test_explicit_row_type_overrides_ambiguous_total_without_warning():
+    text = ("Account No.,Item,Materials,Labor,Total,Row Type\n"
+            "211,A,60,40,100,\n212,B,30,20,50,\n,Total Indirect Costs,90,60,150,source_total\n")
+    result = CSVProcessor.process_csv_with_diagnostics(text, "msbr")
+    assert [r for r in result["data"] if r["Item"] == "Total Indirect Costs"][0]["Row Type"] == "source_total"
+    assert not [w for w in result["warnings"] if w["code"] == "AMBIGUOUS_TOTAL_LABEL"]
+
+
+@pytest.mark.parametrize("label", [
+    "Total cost of indirect construction",
+    "Total costs for field office labor",
+    "Total direct costs of piping",
+])
+def test_unnumbered_partial_total_phrases_are_subtotals_not_source_total(label):
+    text = HEADER + f"211,A,60,40,100\n212,B,30,20,50\n,{label},10,5,15\n,Total,90,60,150\n"
+    result = CSVProcessor.process_csv_with_diagnostics(text, "msbr")
+    rows = result["data"]
+    assert [r for r in rows if r["Item"] == label][0]["Row Type"] == "subtotal"
+    ambiguous = [w for w in result["warnings"] if w["code"] == "AMBIGUOUS_TOTAL_LABEL"]
+    assert [w["line"] for w in ambiguous] == [4]
+    analysis = analyze_cost_data(rows)
+    assert analysis["totals"]["Total"] == 150
+    assert "SOURCE_TOTAL_MISMATCH" not in [i["code"] for i in analysis["blocking_issues"]]
+    assert analysis["prediction_ready"]
+
+
+@pytest.mark.parametrize("label", ["Grand Total (USD)", "Total direct costs:"])
+def test_qualified_total_labels_remain_source_total(label):
+    text = HEADER + f"211,A,60,40,100\n212,B,30,20,50\n,{label},90,60,150\n"
+    result = CSVProcessor.process_csv_with_diagnostics(text, "msbr")
+    rows = result["data"]
+    assert [r for r in rows if r["Item"] == label][0]["Row Type"] == "source_total"
+    assert not [w for w in result["warnings"] if w["code"] == "AMBIGUOUS_TOTAL_LABEL"]
+    analysis = analyze_cost_data(rows)
+    assert analysis["totals"]["Total"] == 150
+    assert analysis["prediction_ready"]
+
+
+def test_quoted_multiline_total_direct_construction_cost_is_source_total():
+    label = "Total direct construction cost (reported,\nunreconciled)"
+    text = HEADER + f'211,A,60,40,100\n212,B,30,20,50\n,"{label}",90,60,150\n'
+    result = CSVProcessor.process_csv_with_diagnostics(text, "msbr")
+    assert [r for r in result["data"] if r["Item"].startswith("Total direct construction")][0]["Row Type"] == "source_total"
