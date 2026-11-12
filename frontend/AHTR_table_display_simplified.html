@@ -456,18 +456,29 @@
                     const result = await accertAPI.processCSV(file, 'ahtr');
                     
                     if (result.status === 'success') {
+                        // Calculate metrics first; assign new table state only if they succeed
+                        if (!await updateMetrics(result.data)) throw new Error("Cost metrics could not be calculated");
                         tableData = result.data;
                         document.getElementById("sourceWarnings").textContent = AccertUtils.warningText(result);
                         filteredData = [...tableData];
                         
                         // Update UI
-                        if (!await updateMetrics()) throw new Error("Cost metrics could not be calculated");
                         renderTableHeaders();
                         renderTable(filteredData);
                         
                         showSuccess(`Successfully loaded ${tableData.length} items from ${file.name}`);
                         fileStatus.textContent = `✅ Successfully loaded ${tableData.length} items`;
                         metricsSummary.style.display = 'grid';
+
+                        // Reset grouping and chart state so nothing from the previous file remains
+                        isGrouped = false;
+                        isHierarchical = false;
+                        groupedData = {};
+                        hierarchicalData = {};
+                        groupBtn.classList.remove('active');
+                        hierarchicalGroupBtn.classList.remove('active');
+                        if (chartContainer.style.display !== 'none') await createChart();
+                        else if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
                     } else {
                         throw new Error('Failed to process CSV file');
                     }
@@ -482,16 +493,17 @@
             });
 
             // Update metrics using backend API
-            async function updateMetrics() {
+            async function updateMetrics(rows = tableData) {
                 try {
                     const result = await accertAPI.calculateMetrics(
-                        tableData,
+                        rows,
                         useLeafAccountsOnly,
                         document.getElementById('electricalOutputInput').value === '' ? null : Number(document.getElementById('electricalOutputInput').value),
                         document.getElementById('thermalOutputInput').value === '' ? null : Number(document.getElementById('thermalOutputInput').value)
                     );
                     
-                    if (result.status === 'success') {
+                    if (result.status !== 'success') throw new Error('Metrics calculation failed');
+                    {
                         const metrics = result.metrics;
                         
                         document.getElementById('totalCost').textContent = AccertUtils.formatValue(metrics.total_cost);
@@ -508,6 +520,14 @@
                     }
                 } catch (error) {
                     console.error('Error updating metrics:', error);
+                    document.getElementById('totalCost').textContent = '—';
+                    document.getElementById('totalFactory').textContent = '—';
+                    document.getElementById('totalMaterials').textContent = '—';
+                    document.getElementById('totalLabor').textContent = '—';
+                    document.getElementById('itemCount').textContent = '—';
+                    document.getElementById('costPerKW').textContent = '—';
+                    document.getElementById('electricalOutput').textContent = '—';
+                    document.getElementById('thermalOutput').textContent = '—';
                     showError('Error calculating metrics: ' + error.message);
                     return false;
                 }
@@ -867,6 +887,7 @@
                     }
                 } catch (error) {
                     console.error('❌ Error creating AHTR chart:', error);
+                    if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
                     showError(`Error creating AHTR chart: ${error.message}`);
                 } finally {
                     showLoading(false);

@@ -12,7 +12,29 @@ negatives are supported. Missing prices remain null; malformed prices and short
 rows are rejected with a row/column error. Unnumbered detail receives a stable
 row ID without an invented account number. Source subtotals, section headings,
 and grand totals remain available for audit and export but are not added to the
-detail sum. An unpriced leaf is not assumed free.
+detail sum. An unpriced leaf is not assumed free. Unnumbered rows are classified from their item text. Matching is
+case-insensitive, in this order:
+
+- An item matching `subtotal for account N` is a subtotal tied to that control
+  account.
+- A whole-estimate label is a source total checked against the retained detail.
+  The whole item must be `Grand total(s)`, `Total cost(s)`, `Total direct
+  cost(s)` or `Total direct construction cost(s)`, optionally followed only by a
+  colon, a parenthetical such as `(TDC)` or `(USD)`, or a qualifier starting with
+  `before`, `excluding`, `including`, `excl.` or `incl.`. Examples: `Grand Total
+  (USD)`, `Total direct costs:`, `Total direct construction cost before
+  contingency and spare parts`.
+- `subtotal`, `sub-total` or `sub total`, singular or plural, is a subtotal.
+- Exact `Total` or `Totals` (optional colon) is a source total, checked against
+  the retained detail.
+- Any other unnumbered row containing `total` or `totals` as a whole word is a
+  subtotal. It is excluded from sums, is not checked as the source total, and
+  raises an `AMBIGUOUS_TOTAL_LABEL` warning. Examples: `Total Indirect Costs`,
+  `Total cost of indirect construction`, `Total direct costs of piping`, `Total
+  field office labor`.
+
+Subtotals and source totals are never added to the detail sum. An explicit Row
+Type column overrides this inference and suppresses the warning.
 
 The input-analysis table displays 100 rows per page without dropping rows from
 calculations or exports. Repeated parser warnings retain exact code counts and
@@ -80,6 +102,102 @@ driver sensitivities vary one multiplier while holding the others fixed. Low
 and high ranges exist only when explicitly supplied and are **scenario bounds,
 not statistical confidence intervals**. Identity settings reproduce the supplied
 detail total, including source rounding/residual amounts.
+
+### Estimate accuracy range (AACE class)
+
+The optional `estimate_class` request field takes an integer from 1 to 5. When
+it is given, the response includes an `accuracy_range` object. When it is
+absent (or the Cost Models "AACE estimate class" select is blank),
+`accuracy_range` is `null` and all other output is unchanged. Values outside
+1–5, such as 0 or 6, return HTTP 422. Non-integer values, such as `true`, `"5"`
+or `5.0`, also return HTTP 422.
+
+| Field | Content |
+| --- | --- |
+| `class` | Requested class |
+| `project_definition` | Project-definition range for that class |
+| `confidence_basis` | Quoted basis, below |
+| `narrow.low`, `narrow.high` | Bounds from the inner table values |
+| `wide.low`, `wide.high` | Bounds from the outer table values |
+| `source` | Full citation, below |
+| `caveats` | Five fixed statements, below |
+
+Each bound is calculated from the scenario's `estimated_total`:
+
+```text
+bound = estimated_total × (1 + percentage from the table)
+```
+
+Values from AACE International RP 18R-97, Table 1:
+
+| Class | Project definition | Low range (narrow / wide) | High range (narrow / wide) |
+| --- | --- | --- | --- |
+| 5 | 0% to 2% | −20% / −50% | +30% / +100% |
+| 4 | 1% to 15% | −15% / −30% | +20% / +50% |
+| 3 | 10% to 40% | −10% / −20% | +10% / +30% |
+| 2 | 30% to 75% | −5% / −15% | +5% / +20% |
+| 1 | 65% to 100% | −3% / −10% | +3% / +15% |
+
+Source: AACE International Recommended Practice No. 18R-97, *Cost Estimate
+Classification System – As Applied in Engineering, Procurement, and Construction
+for the Process Industries*, Rev. August 7, 2020, Table 1.
+
+Quoted basis (RP 18R-97, p. 3):
+
+> "typical percentage variation at an 80% confidence interval of actual costs
+> from the cost estimate after application of appropriate contingency (typically
+> to achieve a 50% probability of project cost overrun versus underrun) for given
+> scope."
+
+Table 1 gives a "range of ranges", not a single 80% interval. For a typical
+estimate of the class with appropriate contingency, about 80% of outcomes fall
+within an accuracy range lying somewhere between the narrow and the wide bounds,
+depending on technology, complexity, reference data and contingency. The narrow
+pair alone is not an 80% interval, and outcomes may still fall outside the
+bounds. The RP also states that the table "does not preclude a specific actual project
+result from falling inside or outside of the indicated range of ranges identified
+in Table 1" (RP 18R-97, p. 4).
+
+The API's `confidence_basis` field is a short summary of this quoted basis.
+
+The `caveats` array always contains these five statements:
+
+1. Reference inputs that exclude contingency are biased low relative to the P50
+   basis AACE assumes, so the ≈80% coverage cannot be assumed for these bounds
+   and errors are likely to skew upward.
+2. For novel, complex or first-of-a-kind plants (or weak project systems), the
+   high side may be 2–3 times the table high range. Basis (RP 18R-97, p. 4): "for
+   weak project systems and complex or otherwise risky projects, the high ranges
+   may be two to three times the high range indicated in Table 1".
+3. Escalation, price-index and currency uncertainty are not included.
+4. RP 18R-97 is a process-industry practice, not nuclear-specific (17R-97 is the
+   generic RP).
+5. This is a typical class range, not a project-specific risk analysis. Basis
+   (RP 18R-97, p. 4): the range "should always be determined through risk
+   analysis of the specific project".
+
+No probability distribution or percentile is assumed. The bounds are table-based
+typical ranges for the chosen class. They are not statistical confidence
+intervals for the specific estimate.
+
+Suggested classes for the shipped inputs. Files are in
+`inputs/reference_costs/`; maturity labels are from
+`research/msbr_ahtr_2026-10-14/deliverables/dataset_metadata.csv`. These are
+suggestions; choosing a class is a user judgment.
+
+| Input file | Metadata label | Suggested class |
+| --- | --- | --- |
+| `MSBR_direct_base_1970USD.csv` (MSBR) | Established-industry conceptual estimate | 5 |
+| `AHTR_direct_2011USD.csv` (AHTR) | Preconceptual comparative estimate; mature-technology assumptions | 5 |
+| `PWR12_BE_direct_2011USD.csv` (PWR12_BE) | EEDB 1987 comparison baseline escalated in 2011 report | Not assigned (user judgment) |
+| `PWR12_BE_components_2011USD.csv` (PWR12_BE_COMPONENTS) | Detailed tables underlying comparison baseline | Not assigned (user judgment) |
+| `MHTGR_SC_direct_1992USD.csv` (HTGR) | Target/NOAK plant; seventh steam-cycle plant | Not assigned (user judgment) |
+
+All five shipped inputs exclude contingency (예비비), so caveat 1 applies to all
+of them. `inputs/README.md` states this in Korean: MSBR is before contingency and
+spare parts (예비비·예비품 반영 전); AHTR and PWR12 BE do not include contingency
+(예비비를 포함하지 않습니다); and MHTGR-SC excludes indirect costs, contingency and
+interest during construction.
 
 ## 2. Independent project calibration
 
@@ -164,6 +282,7 @@ and 100,000 cost rows. Statistical training is limited to 500 project records.
 - [GAO Cost Estimating and Assessment Guide, GAO-20-195G](https://www.gao.gov/products/gao-20-195g): technical baseline, assumptions, validation and sensitivity analysis.
 - [DOE/NETL Capital Cost Scaling Methodology, Revision 4a](https://www.osti.gov/biblio/1893821): parameter-specific scaling exponents and applicable ranges.
 - [NLR/NREL SAM financial models](https://sam.nlr.gov/financial-models.html): cash-flow-based LCOE, NPV and IRR examples.
+- AACE International Recommended Practice 18R-97, *Cost Estimate Classification System – As Applied in Engineering, Procurement, and Construction for the Process Industries* (Rev. August 7, 2020), Table 1: class definitions and typical accuracy ranges for the optional AACE class.
 
 These sources inform methodology. They supply no verified MSBR/AHTR power,
 price indices, scope reconciliation or project outcome training data here.

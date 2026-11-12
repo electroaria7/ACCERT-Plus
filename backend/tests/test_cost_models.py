@@ -156,3 +156,64 @@ def test_training_csv_and_all_three_model_endpoints():
 def test_ambiguous_training_csv_columns_are_rejected(csv_text):
     response = CLIENT.post('/api/process-training-csv', files={"file":("projects.csv",csv_text,"text/csv")})
     assert response.status_code == 400
+
+
+def test_js_export_keeps_factory_cost_column_for_msbr():
+    import json, subprocess
+    from backend.common.cost_data import analyze_cost_data
+    text = 'Account No.,Item,Factory Cost,Materials,Labor,Total\n211,A,10,60,40,110'
+    rows = CSVProcessor.process_csv_data(text, 'msbr')
+    helper = Path(__file__).resolve().parents[2] / "frontend/tests/export-helper.cjs"
+    proc = subprocess.run(["node", str(helper), "msbr"], input=json.dumps(rows), capture_output=True, text=True, check=True)
+    rebuilt = CSVProcessor.process_csv_data(proc.stdout, 'msbr')
+    before, after = analyze_cost_data(rows), analyze_cost_data(rebuilt)
+    assert before["totals"]["Factory Cost"] == 10 and before["prediction_ready"] is True
+    assert after["totals"] == before["totals"]
+    assert after["prediction_ready"] == before["prediction_ready"]
+
+
+def test_aace_class_5_accuracy_range_is_published_class_range():
+    out = estimate_scenario(reference(), {"estimate_class": 5})
+    ar = out["accuracy_range"]
+    assert ar["class"] == 5 and ar["project_definition"] == "0% to 2%"
+    assert ar["narrow"] == {"low": pytest.approx(96), "high": pytest.approx(156)}
+    assert ar["wide"] == {"low": pytest.approx(60), "high": pytest.approx(240)}
+    assert "80%" in ar["confidence_basis"] and "18R-97" in ar["confidence_basis"]
+    assert "Rev. August 7, 2020" in ar["source"]
+    assert len(ar["caveats"]) == 5
+    text = " ".join(ar["caveats"])
+    for word in ("contingency", "2–3", "scalation", "process", "risk analysis"):
+        assert word in text
+
+
+def test_no_estimate_class_leaves_rest_of_output_unchanged():
+    without = estimate_scenario(reference(), {})
+    with_class = estimate_scenario(reference(), {"estimate_class": 5})
+    assert without["accuracy_range"] is None
+    assert {k: v for k, v in without.items() if k != "accuracy_range"} == {k: v for k, v in with_class.items() if k != "accuracy_range"}
+
+
+@pytest.mark.parametrize("bad", [0, 6, True])
+def test_invalid_estimate_class_is_rejected(bad):
+    with pytest.raises(ValueError, match="Estimate class must be an integer from 1 to 5"):
+        estimate_scenario(reference(), {"estimate_class": bad})
+
+
+def test_estimate_class_api_validation_and_response():
+    for bad in (0, 6):
+        assert CLIENT.post('/api/estimate-scenario', json={"data": reference(), "currency": "USD", "estimate_class": bad}).status_code == 422
+    ok = CLIENT.post('/api/estimate-scenario', json={"data": reference(), "currency": "USD", "estimate_class": 5})
+    assert ok.status_code == 200
+    assert ok.json()["estimate"]["accuracy_range"]["class"] == 5
+
+
+def test_aace_class_1_range_on_120():
+    ar = estimate_scenario(reference(), {"estimate_class": 1})["accuracy_range"]
+    assert ar["narrow"]["low"] == pytest.approx(116.4) and ar["narrow"]["high"] == pytest.approx(123.6)
+    assert ar["wide"]["low"] == pytest.approx(108) and ar["wide"]["high"] == pytest.approx(138)
+
+
+def test_estimate_class_rejects_coercible_non_integers():
+    for bad in (True, "5", 5.0):
+        r = CLIENT.post('/api/estimate-scenario', json={"data": reference(), "currency": "USD", "estimate_class": bad})
+        assert r.status_code == 422, bad

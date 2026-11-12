@@ -1,10 +1,11 @@
 /**
- * Shared ACCERT API client. Same-origin hosting is the default; file:// falls
- * back to the local API. Set window.ACCERT_API_BASE_URL for separate hosting.
+ * Shared ACCERT API client. Same origin by default; file:// and *.github.io
+ * fall back to http://localhost:8000; ACCERT_API_BASE_URL overrides.
  */
 class AccertPlusAPI {
     constructor(baseURL = window.ACCERT_API_BASE_URL ??
-        (window.location?.protocol === 'file:' ? 'http://localhost:8000' : '')) {
+        (window.location?.protocol === 'file:' || /\.github\.io$/i.test(window.location?.hostname ?? '')
+            ? 'http://localhost:8000' : '')) {
         this.baseURL = baseURL;
     }
 
@@ -88,6 +89,8 @@ window.AccertUtils = {
             ? [['Account', 'Account No.'], ['Account Description', 'Item'], ['Factory Cost', 'Factory Cost'],
                ['Site Labor Cost', 'Labor'], ['Site Material Cost', 'Materials'], ['Total Cost', 'Total']]
             : [['Account No.', 'Account No.'], ['Item', 'Item'], ['Materials', 'Materials'], ['Labor', 'Labor'], ['Total', 'Total']];
+        if (dataType !== 'ahtr' && rows.some(r => r['Factory Cost'] !== null && r['Factory Cost'] !== undefined))
+            fields.splice(2, 0, ['Factory Cost', 'Factory Cost']);
         for (const field of ['Row ID', 'Row Type', 'Parent', 'Context Account', 'Source Line'])
             fields.push([field, field]);
         const escape = value => {

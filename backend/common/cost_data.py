@@ -212,18 +212,30 @@ class CSVProcessor:
                         money[field] = json_number(decimal_value(read(field)))
                     except ValueError as exc:
                         raise ValueError(f"Row {line}, {field}: {exc}") from exc
+                ambiguous_total = False
                 control = re.search(r"subtotal\s+for\s+account\s+(\d+)", item, re.I)
                 role = "account" if account else "detail"
                 if control:
                     role = "subtotal"
-                elif not account and re.search(r"(?:grand\s+total|total\s+direct\s+(?:construction|costs?\b)|^total\s+cost)", item, re.I):
+                elif not account and re.fullmatch(r"\s*(?:grand\s+totals?|total\s+(?:direct\s+(?:construction\s+)?)?costs?)\s*(?::|\(.*\)|(?:before|excluding|including|excl\.?|incl\.?)\b.*)?\s*", item, re.I | re.S):
                     role = "source_total"
+                elif not account and re.search(r"\bsub[\s-]?totals?\b", item, re.I):
+                    role = "subtotal"
+                elif not account and re.fullmatch(r"\s*totals?\s*:?\s*", item, re.I):
+                    role = "source_total"
+                elif not account and re.search(r"\btotals?\b", item, re.I):
+                    # Section totals such as "Total Indirect Costs" are not the whole-estimate total.
+                    role = "subtotal"
+                    ambiguous_total = True
                 elif all(money[field] is None for field in FIELDS):
                     role = "heading"
                 if read("Row Type"):
                     role = read("Row Type")
                     if role not in {"account", "detail", "heading", "unpriced", "subtotal", "source_total"}:
                         raise ValueError(f"Row {line}: invalid Row Type")
+                if ambiguous_total and not read("Row Type"):
+                    add_warning({"code": "AMBIGUOUS_TOTAL_LABEL", "line": line,
+                                 "message": f"Row {line}: unnumbered row {item!r} looks like a partial total; excluded from sums and not checked as the source total"})
                 context = read("Context Account") or (account or last_account)
                 parent = read("Parent") or (account_parent(account) if account else None)
                 # Positional association is explicit metadata, not an invented account.

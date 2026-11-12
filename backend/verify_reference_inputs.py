@@ -61,6 +61,6 @@ def verify(base_url, output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-url", default="http://127.0.0.1:8000")
-    parser.add_argument("--output", type=Path, default=ROOT / "inputs/test_results.json")
+    parser.add_argument("--output", type=Path, default=ROOT / "outputs/test_results.json")
     args = parser.parse_args()
     raise SystemExit(0 if verify(args.base_url, args.output) else 1)

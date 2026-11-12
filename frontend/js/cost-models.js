@@ -132,6 +132,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!state.rows.length) throw new Error('Load a reference cost file first.');
             if (!state.analysis.prediction_ready) throw new Error(state.analysis.blocking_issues.map(x => x.message).join('\n'));
             const form = event.currentTarget, settings = values(form);
+            if ('estimate_class' in settings) settings.estimate_class = Number(settings.estimate_class);
             settings.component_multipliers = {'Factory Cost': settings.factory, Materials: settings.materials, Labor: settings.labor, Total: settings.unallocated};
             settings.sensitivity_fraction = settings.sensitivity_pct / 100;
             for (const key of ['factory','materials','labor','unallocated','sensitivity_pct']) delete settings[key];
@@ -141,8 +142,15 @@ document.addEventListener('DOMContentLoaded', () => {
             metric(box, [['Reference cost', money(result.reference_total)], ['Scenario estimate', money(result.estimated_total)], ['Cost per kW', money(result.cost_per_kw)]]);
             paragraph(box, result.validation.message);
             if (result.scenario_range) paragraph(box, 'User scenario range: ' + money(result.scenario_range.low) + ' to ' + money(result.scenario_range.high) + '. ' + result.scenario_range.interpretation);
-            table(box, ['Cost component', 'Estimated cost'], Object.entries(result.components));
-            table(box, ['Driver varied', 'Low cost', 'High cost'], result.sensitivity.map(x => [x.driver, x.low, x.high]));
+            if (result.accuracy_range) {
+                const r = result.accuracy_range;
+                metric(box, [['AACE estimate class', String(r.class)], ['Narrow range', money(r.narrow.low) + ' to ' + money(r.narrow.high)], ['Wide range', money(r.wide.low) + ' to ' + money(r.wide.high)]]);
+                paragraph(box, r.confidence_basis); paragraph(box, 'Source: ' + r.source);
+                table(box, ['Accuracy range caveat'], r.caveats.map(c => [c]));
+            }
+            const unknown = key => state.analysis.missing_component_counts?.[key] === state.analysis.cost_rows;
+            table(box, ['Cost component', 'Estimated cost'], [...Object.entries(result.components).map(([k, v]) => [k, unknown(k) ? 'Not available' : v]), ['Unallocated cost / source rounding', result.unallocated_or_rounding_cost]]);
+            table(box, ['Driver varied', 'Low cost', 'High cost'], result.sensitivity.map(x => unknown(x.driver) ? [x.driver, 'Not available', 'Not available'] : [x.driver, x.low, x.high]));
             useConstructionCost(box, result, settings); saveResult(box, {settings, result}, 'scenario_estimate');
         });
     });

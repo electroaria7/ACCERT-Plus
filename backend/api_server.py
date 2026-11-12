@@ -8,7 +8,7 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
+from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, StrictInt
 from starlette.concurrency import run_in_threadpool
 from .common.core import (
     CSVProcessor, ACCERTProcessor, CostCalculator, GroupingEngine, HierarchyBuilder,
@@ -71,6 +71,7 @@ class ScenarioRequest(DataRequest):
     low_multiplier: Optional[FiniteFloat] = Field(default=None, ge=0, le=1)
     high_multiplier: Optional[FiniteFloat] = Field(default=None, ge=1)
     sensitivity_fraction: FiniteFloat = Field(default=0.1, gt=0, lt=1)
+    estimate_class: Optional[StrictInt] = Field(default=None, ge=1, le=5)
 
 
 class TrainingRecord(RequestModel):
