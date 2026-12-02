@@ -9,251 +9,341 @@
     -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" 
+    <meta http-equiv="Content-Security-Policy"
           content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self';">
     <title>ACCERT-Plus</title>
     <style>
+        :root {
+            --bg: #f5f7fa;
+            --surface: #ffffff;
+            --border: #dde3ea;
+            --border-strong: #c3ccd6;
+            --text: #1d2733;
+            --text-muted: #5b6878;
+            --text-subtle: #8592a3;
+            --accent: #0b5394;
+            --accent-hover: #08426f;
+            --accent-soft: #e8f0f8;
+            --new-bg: #e6f4ea;
+            --new-text: #1e6b34;
+            --active-bg: #eef1f5;
+            --active-text: #3f4c5c;
+        }
+
+        * { box-sizing: border-box; }
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
             margin: 0;
-            padding: 0;
-            background-color: #f4f7f9;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
             min-height: 100vh;
-            color: #333;
+            display: flex;
+            flex-direction: column;
         }
-        
+
+        /* Header */
         .top-header {
-            background: white;
-            padding: 20px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-            border-bottom: 1px solid #eee;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
         }
-        
+
         .top-header-container {
-            max-width: 1200px;
+            max-width: 1160px;
             margin: 0 auto;
+            padding: 18px 24px;
             display: flex;
             align-items: center;
             gap: 20px;
         }
-        
+
         .top-header-logo {
-            height: 60px;
+            height: 48px;
             width: auto;
+            flex-shrink: 0;
         }
-        
+
         .top-header-text {
+            border-left: 1px solid var(--border);
+            padding-left: 20px;
+            min-width: 0;
+        }
+
+        .top-header-title {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .top-header-subtitle {
+            margin: 2px 0 0;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Intro */
+        .container {
+            max-width: 1160px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 48px 24px 32px;
             flex: 1;
         }
-        
-        .top-header-title {
-            color: #2c3e50;
-            margin: 0;
-            font-size: 28px;
-            font-weight: 600;
-        }
-        
-        .top-header-subtitle {
-            color: #7f8c8d;
-            margin: 5px 0 0 0;
-            font-size: 14px;
-            font-style: italic;
-        }
-        
-        .main-content {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: calc(100vh - 120px);
-        }
-        
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 40px 20px;
-        }
-        
+
         .main-header {
-            text-align: center;
-            margin-bottom: 60px;
-            color: white;
+            margin-bottom: 32px;
         }
-        
+
         .main-header h1 {
-            font-size: 3rem;
-            margin: 0 0 10px 0;
-            font-weight: 300;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin: 0 0 6px;
+            font-size: 2rem;
+            font-weight: 650;
+            letter-spacing: -0.01em;
         }
-        
+
         .main-header p {
-            font-size: 1.2rem;
             margin: 0;
-            opacity: 0.9;
+            font-size: 1.05rem;
+            color: var(--text-muted);
         }
-        
+
+        /* Cards */
         .tools-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-            gap: 30px;
-            margin-bottom: 40px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
         }
-        
+
         .tool-card {
-            background: white;
-            border-radius: 15px;
-            padding: 30px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 24px 26px;
+            display: flex;
+            flex-direction: column;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
-        
+
         .tool-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            border-color: var(--border-strong);
+            box-shadow: 0 4px 16px rgba(16, 32, 56, 0.07);
         }
-        
-        .tool-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 5px;
-            background: linear-gradient(90deg, #667eea, #764ba2);
+
+        .tool-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 8px;
         }
-        
-        .tool-icon {
-            font-size: 3rem;
-            margin-bottom: 20px;
-            display: block;
-        }
-        
+
         .tool-title {
-            font-size: 1.5rem;
+            margin: 0;
+            font-size: 1.2rem;
             font-weight: 600;
-            margin-bottom: 15px;
-            color: #2c3e50;
         }
-        
+
+        .tool-status {
+            flex-shrink: 0;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+
+        .status-new {
+            background: var(--new-bg);
+            color: var(--new-text);
+        }
+
+        .status-active {
+            background: var(--active-bg);
+            color: var(--active-text);
+        }
+
         .tool-description {
-            color: #7f8c8d;
-            line-height: 1.6;
-            margin-bottom: 25px;
+            margin: 0 0 16px;
+            color: var(--text-muted);
+            font-size: 0.95rem;
         }
-        
+
         .tool-features {
             list-style: none;
-            padding: 0;
-            margin-bottom: 25px;
+            margin: 0 0 22px;
+            padding: 14px 0 0;
+            border-top: 1px solid var(--border);
+            display: grid;
+            gap: 6px;
+            font-size: 0.9rem;
+            color: var(--text);
         }
-        
+
         .tool-features li {
-            padding: 5px 0;
-            color: #555;
             position: relative;
-            padding-left: 20px;
+            padding-left: 16px;
         }
-        
+
         .tool-features li::before {
-            content: '✓';
+            content: '';
             position: absolute;
-            left: 0;
-            color: #27ae60;
-            font-weight: bold;
+            left: 2px;
+            top: 0.6em;
+            width: 5px;
+            height: 5px;
+            border-radius: 1px;
+            background: var(--accent);
         }
-        
+
+        .tool-actions {
+            margin-top: auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px 12px;
+        }
+
         .tool-button {
             display: inline-block;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white;
-            text-decoration: none;
-            padding: 12px 30px;
-            border-radius: 25px;
+            padding: 9px 18px;
+            border-radius: 6px;
+            border: 1px solid var(--accent);
+            background: var(--accent);
+            color: #fff;
+            font-size: 0.9rem;
             font-weight: 600;
-            transition: all 0.3s ease;
-            border: none;
-            cursor: pointer;
-            font-size: 1rem;
+            text-decoration: none;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
         }
-        
+
         .tool-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
         }
-        
-        .tool-status {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            padding: 5px 12px;
-            border-radius: 15px;
+
+        .tool-button.secondary {
+            background: transparent;
+            border-color: var(--border-strong);
+            color: var(--text-muted);
+        }
+
+        .tool-button.secondary:hover {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .tool-button:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .tool-note {
+            margin: auto 0 10px;
             font-size: 0.8rem;
-            font-weight: 600;
+            color: var(--text-subtle);
         }
-        
-        .status-active {
-            background: #d4edda;
-            color: #155724;
+
+        .tool-note + .tool-actions {
+            margin-top: 0;
         }
-        
-        .status-coming-soon {
-            background: #fff3cd;
-            color: #856404;
-        }
-        
+
+        /* Footer */
         .footer {
-            text-align: center;
-            margin-top: 60px;
-            color: white;
-            opacity: 0.8;
+            border-top: 1px solid var(--border);
+            background: var(--surface);
         }
-        
+
+        .footer p {
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 18px 24px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
         .footer a {
-            color: white;
+            color: var(--accent);
             text-decoration: none;
         }
-        
+
         .footer a:hover {
             text-decoration: underline;
         }
-        
-        @media (max-width: 768px) {
-            .top-header-title {
-                font-size: 1.5rem;
-            }
-            
-            .main-header h1 {
-                font-size: 2rem;
-            }
-            
+
+        @media (max-width: 820px) {
             .tools-grid {
                 grid-template-columns: 1fr;
             }
         }
+
+        @media (max-width: 560px) {
+            .top-header-container {
+                padding: 14px 16px;
+                gap: 14px;
+            }
+
+            .top-header-logo {
+                height: 36px;
+            }
+
+            .top-header-text {
+                padding-left: 14px;
+            }
+
+            .top-header-title {
+                font-size: 1rem;
+            }
+
+            .container {
+                padding: 32px 16px 24px;
+            }
+
+            .main-header h1 {
+                font-size: 1.6rem;
+            }
+
+            .tool-card {
+                padding: 20px;
+            }
+
+            .footer p {
+                padding: 16px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; }
+        }
     </style>
 </head>
 <body>
-    <div class="top-header">
+    <header class="top-header">
         <div class="top-header-container">
             <img src="argonne logo.png" alt="Argonne National Laboratory" class="top-header-logo">
             <div class="top-header-text">
-                <h1 class="top-header-title">ACCERT-Plus: Cost Evaluation and Data Analysis Portal</h1>
+                <p class="top-header-title">ACCERT-Plus: Cost Evaluation and Data Analysis Portal</p>
                 <p class="top-header-subtitle">Developed by Daeho Chang, Argonne National Laboratory</p>
             </div>
         </div>
-    </div>
-    
-    <div class="main-content">
-        <div class="container">
-            <div class="main-header">
-                <h1>ACCERT-Plus</h1>
-                <p>Web-based application modules for Cost Evaluation and Data Analysis</p>
-            </div>
-            
+    </header>
+
+    <main class="container">
+        <div class="main-header">
+            <h1>ACCERT-Plus</h1>
+            <p>Web-based application modules for Cost Evaluation and Data Analysis</p>
+        </div>
+
         <div class="tools-grid">
-            <div class="tool-card">
-                <div class="tool-status status-active">New</div>
-                <h2 class="tool-title">Cost Models</h2>
+            <!-- Cost Models -->
+            <section class="tool-card">
+                <div class="tool-card-head">
+                    <h2 class="tool-title">Cost Models</h2>
+                    <span class="tool-status status-new">New</span>
+                </div>
                 <p class="tool-description">Reconcile cost inputs, estimate explicit scenarios, calibrate against independent project outcomes, and calculate LCOE, NPV and IRR.</p>
                 <ul class="tool-features">
                     <li>Preserved detail and source-total checks</li>
@@ -261,110 +351,94 @@
                     <li>Held-out project validation</li>
                     <li>Annual cash flows and project economics</li>
                 </ul>
-                <a href="cost_models.html" class="tool-button">Open Cost Models</a>
-            </div>
+                <div class="tool-actions">
+                    <a href="cost_models.html" class="tool-button">Open Cost Models</a>
+                </div>
+            </section>
+
             <!-- MSBR Cost Analysis Tool -->
-            <div class="tool-card">
-                <div class="tool-status status-active">Active</div>
-                <div class="tool-icon">🏗️</div>
-                <h2 class="tool-title">MSBR Cost Analysis</h2>
+            <section class="tool-card">
+                <div class="tool-card-head">
+                    <h2 class="tool-title">MSBR Cost Analysis</h2>
+                    <span class="tool-status status-active">Active</span>
+                </div>
                 <p class="tool-description">
-                    Comprehensive cost analysis tool for Molten Salt Breeder Reactor projects. 
+                    Comprehensive cost analysis tool for Molten Salt Breeder Reactor projects.
                     Analyze materials, labor, and total costs with interactive visualizations.
                 </p>
                 <ul class="tool-features">
-                    <li>Interactive data tables with sorting & filtering</li>
+                    <li>Interactive data tables with sorting &amp; filtering</li>
                     <li>Hierarchical cost breakdown analysis</li>
                     <li>Multiple chart types (Pie, Bar, Doughnut)</li>
                     <li>CSV import/export functionality</li>
                     <li>PDF report generation</li>
                     <li>Real-time cost metrics dashboard</li>
                 </ul>
-                <a href="msbr_table_display_simplified.html" class="tool-button">Launch MSBR Analysis (Backend-Powered)</a>
-                <a href="msbr_table_display.html" class="tool-button" style="background: #7f8c8d; margin-top: 10px;">Legacy Version</a>
-            </div>
-            
+                <p class="tool-note">Launch opens the backend-powered version.</p>
+                <div class="tool-actions">
+                    <a href="msbr_table_display_simplified.html" class="tool-button">Launch MSBR Analysis</a>
+                    <a href="msbr_table_display.html" class="tool-button secondary">Legacy Version</a>
+                </div>
+            </section>
+
             <!-- AHTR Cost Analysis Tool -->
-            <div class="tool-card">
-                <div class="tool-status status-active">Active</div>
-                <div class="tool-icon">🔥</div>
-                <h2 class="tool-title">AHTR Cost Analysis</h2>
+            <section class="tool-card">
+                <div class="tool-card-head">
+                    <h2 class="tool-title">AHTR Cost Analysis</h2>
+                    <span class="tool-status status-active">Active</span>
+                </div>
                 <p class="tool-description">
-                    Comprehensive cost analysis tool for Advanced High Temperature Reactor projects. 
+                    Comprehensive cost analysis tool for Advanced High Temperature Reactor projects.
                     Analyze materials, labor, and total costs with interactive visualizations.
                 </p>
                 <ul class="tool-features">
-                    <li>Interactive data tables with sorting & filtering</li>
+                    <li>Interactive data tables with sorting &amp; filtering</li>
                     <li>Hierarchical cost breakdown analysis</li>
                     <li>Multiple chart types (Pie, Bar, Doughnut)</li>
                     <li>CSV import/export functionality</li>
                     <li>PDF report generation</li>
                     <li>Real-time cost metrics dashboard</li>
                 </ul>
-                <a href="AHTR_table_display_simplified.html" class="tool-button">Launch AHTR Analysis (Backend-Powered)</a>
-                <a href="AHTR_table_display.html" class="tool-button" style="background: #7f8c8d; margin-top: 10px;">Legacy Version</a>
-            </div>
-            
+                <p class="tool-note">Launch opens the backend-powered version.</p>
+                <div class="tool-actions">
+                    <a href="AHTR_table_display_simplified.html" class="tool-button">Launch AHTR Analysis</a>
+                    <a href="AHTR_table_display.html" class="tool-button secondary">Legacy Version</a>
+                </div>
+            </section>
+
             <!-- ACCERT Output Analyzer Tool -->
-            <div class="tool-card">
-                <div class="tool-status status-active">Active</div>
-                <div class="tool-icon">📊</div>
-                <h2 class="tool-title">ACCERT Output Analyzer</h2>
+            <section class="tool-card">
+                <div class="tool-card-head">
+                    <h2 class="tool-title">ACCERT Output Analyzer</h2>
+                    <span class="tool-status status-active">Active</span>
+                </div>
                 <p class="tool-description">
-                    Integrated platform for uploading, processing, and analyzing ACCERT output files. 
+                    Integrated platform for uploading, processing, and analyzing ACCERT output files.
                     Extract cost data tables and visualize results with advanced analytics.
                 </p>
                 <ul class="tool-features">
-                    <li>Drag & drop file upload interface</li>
+                    <li>Drag &amp; drop file upload interface</li>
                     <li>Automatic table extraction from ACCERT outputs</li>
                     <li>Multi-level hierarchical cost analysis</li>
                     <li>Interactive charts and visualizations</li>
                     <li>Advanced filtering and search capabilities</li>
                     <li>Real-time metrics and summary statistics</li>
                 </ul>
-                <a href="integrated_accert_analyzer_simplified.html" class="tool-button">Launch ACCERT Analyzer (Backend-Powered)</a>
-                <a href="integrated_accert_analyzer.html" class="tool-button" style="background: #7f8c8d; margin-top: 10px;">Legacy Version</a>
-            </div>
-
+                <p class="tool-note">Launch opens the backend-powered version.</p>
+                <div class="tool-actions">
+                    <a href="integrated_accert_analyzer_simplified.html" class="tool-button">Launch ACCERT Analyzer</a>
+                    <a href="integrated_accert_analyzer.html" class="tool-button secondary">Legacy Version</a>
+                </div>
+            </section>
         </div>
-        
-        <div class="footer">
-            <p>
-                Developed by <strong>Daeho Chang</strong> | 
-                <a href="https://www.anl.gov" target="_blank">Argonne National Laboratory</a> | 
-                2025
-            </p>
-        </div>
-            </div>
-    </div>
+    </main>
 
-    <script>
-
-        document.addEventListener('DOMContentLoaded', function() {
-            const cards = document.querySelectorAll('.tool-card');
-            
-            cards.forEach(card => {
-                card.addEventListener('mouseenter', function() {
-                    this.style.transform = 'translateY(-5px) scale(1.02)';
-                });
-                
-                card.addEventListener('mouseleave', function() {
-                    this.style.transform = 'translateY(0) scale(1)';
-                });
-            });
-            
-            // Add animation delay to cards
-            cards.forEach((card, index) => {
-                card.style.opacity = '0';
-                card.style.transform = 'translateY(20px)';
-                
-                setTimeout(() => {
-                    card.style.transition = 'all 0.6s ease';
-                    card.style.opacity = '1';
-                    card.style.transform = 'translateY(0)';
-                }, index * 100);
-            });
-        });
-    </script>
+    <footer class="footer">
+        <p>
+            Developed by <strong>Daeho Chang</strong> |
+            <a href="https://www.anl.gov" target="_blank" rel="noopener">Argonne National Laboratory</a> |
+            2025
+        </p>
+    </footer>
 </body>
 </html>

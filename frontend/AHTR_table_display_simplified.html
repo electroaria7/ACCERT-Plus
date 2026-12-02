@@ -322,7 +322,7 @@
 
     <!-- Chart Container - Added for AHTR charts -->
     <div id="chartContainer" style="display: none; margin: 20px 0; padding: 20px; background: white; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border: 2px solid #e74c3c;">
-        <h3 style="margin-top: 0; color: #2c3e50; border-bottom: 2px solid #ecf0f1; padding-bottom: 10px;">📊 AHTR Chart Visualization</h3>
+        <h3 style="margin-top: 0; color: #2c3e50; border-bottom: 2px solid #ecf0f1; padding-bottom: 10px;">AHTR Chart Visualization</h3>
         
         <div style="display: flex; gap: 15px; margin-bottom: 20px; align-items: center; flex-wrap: wrap; background: #f8f9fa; padding: 15px; border-radius: 6px;">
             <label for="chartType" style="font-weight: bold;">Chart Type:</label>
@@ -346,7 +346,7 @@
                 <option value="subcategory">Subcategory</option>
             </select>
             
-            <button id="refreshChart" style="background: #16a085; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: bold;">🔄 Refresh Chart</button>
+            <button id="refreshChart" style="background: #16a085; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: bold;">Refresh Chart</button>
         </div>
         
         <div style="position: relative; height: 450px; width: 100%; background: #fafafa; border: 1px solid #ddd; border-radius: 6px; padding: 10px;">
@@ -354,7 +354,7 @@
         </div>
         
         <div style="margin-top: 15px; padding: 10px; background: #fdeaea; border-radius: 4px; font-size: 12px; color: #721c24;">
-            💡 <strong>Tip:</strong> Use the controls above to customize your AHTR chart view. Try different chart types and cost breakdowns!
+            <strong>Tip:</strong> Use the controls above to customize your AHTR chart view. Try different chart types and cost breakdowns!
         </div>
     </div>
 
@@ -467,7 +467,7 @@
                         renderTable(filteredData);
                         
                         showSuccess(`Successfully loaded ${tableData.length} items from ${file.name}`);
-                        fileStatus.textContent = `✅ Successfully loaded ${tableData.length} items`;
+                        fileStatus.textContent = `Successfully loaded ${tableData.length} items`;
                         metricsSummary.style.display = 'grid';
 
                         // Reset grouping and chart state so nothing from the previous file remains
@@ -486,7 +486,7 @@
                 } catch (error) {
                     console.error('Error loading CSV:', error);
                     showError(`Error loading file: ${error.message}`);
-                    fileStatus.textContent = `❌ Error loading file`;
+                    fileStatus.textContent = `Error loading file`;
                 } finally {
                     showLoading(false);
                 }
@@ -746,26 +746,26 @@
             let chartInstance = null;
 
             chartBtn.addEventListener('click', function() {
-                console.log('🎯 AHTR Chart button clicked!');
-                console.log('📊 Current chartContainer display:', chartContainer.style.display);
-                console.log('📈 Table data length:', tableData.length);
-                console.log('🔍 Filtered data length:', filteredData.length);
+                console.log('AHTR Chart button clicked!');
+                console.log('Current chartContainer display:', chartContainer.style.display);
+                console.log('Table data length:', tableData.length);
+                console.log('Filtered data length:', filteredData.length);
                 
                 if (chartContainer.style.display === 'none' || chartContainer.style.display === '') {
-                    console.log('🎨 Showing AHTR chart container...');
+                    console.log('Showing AHTR chart container...');
                     chartContainer.style.display = 'block';
                     chartBtn.classList.add('active');
                     chartBtn.textContent = 'Hide Charts';
                     
                     if (tableData.length > 0) {
-                        console.log('✅ AHTR data available, creating chart...');
+                        console.log('AHTR data available, creating chart...');
                         createChart();
                     } else {
-                        console.log('❌ No AHTR data available');
+                        console.log('No AHTR data available');
                         showError('Please load AHTR data first before creating charts');
                     }
                 } else {
-                    console.log('🙈 Hiding AHTR chart container...');
+                    console.log('Hiding AHTR chart container...');
                     chartContainer.style.display = 'none';
                     chartBtn.classList.remove('active');
                     chartBtn.textContent = 'Show Charts';
@@ -779,23 +779,23 @@
             refreshChart.addEventListener('click', createChart);
 
             async function createChart() {
-                console.log('🎨 AHTR createChart called, tableData length:', tableData.length);
-                console.log('🔍 AHTR filteredData length:', filteredData.length);
+                console.log('AHTR createChart called, tableData length:', tableData.length);
+                console.log('AHTR filteredData length:', filteredData.length);
                 
                 if (!tableData.length) {
-                    console.log('❌ No AHTR table data available for chart');
+                    console.log('No AHTR table data available for chart');
                     showError('No AHTR data available. Please load CSV data first.');
                     return;
                 }
 
                 if (!filteredData.length) {
-                    console.log('❌ No AHTR filtered data available for chart');
+                    console.log('No AHTR filtered data available for chart');
                     showError('No filtered AHTR data available for chart');
                     return;
                 }
 
                 try {
-                    console.log('🚀 Starting AHTR chart creation...');
+                    console.log('Starting AHTR chart creation...');
                     showLoading(true);
                     
                     const chartParams = {
@@ -804,7 +804,7 @@
                         costType: costType.value,
                         groupBy: groupBy.value
                     };
-                    console.log('📊 Calling generateChartData for AHTR with:', chartParams);
+                    console.log('Calling generateChartData for AHTR with:', chartParams);
                     
                     const result = await accertAPI.generateChartData(
                         tableData,
@@ -815,11 +815,11 @@
                         filteredData.map(row => row['Row ID'] || row['Account No.'])
                     );
                     
-                    console.log('📈 AHTR Chart data result:', result);
+                    console.log('AHTR Chart data result:', result);
 
                     if (result.status === 'success') {
                         const chartData = result.chart_data;
-                        console.log('✅ AHTR Chart data received:', {
+                        console.log('AHTR Chart data received:', {
                             labels: chartData.labels,
                             dataPoints: chartData.data,
                             total: chartData.total
@@ -832,12 +832,12 @@
                         
                         // Destroy existing chart
                         if (chartInstance) {
-                            console.log('🗑️ Destroying existing AHTR chart');
+                            console.log('Destroying existing AHTR chart');
                             chartInstance.destroy();
                         }
 
                         // Create new chart with AHTR-specific colors (red theme)
-                        console.log('🎨 Creating new AHTR chart instance...');
+                        console.log('Creating new AHTR chart instance...');
                         const ctx = costChart.getContext('2d');
                         chartInstance = new Chart(ctx, {
                             type: chartType.value === 'doughnut' ? 'doughnut' : chartType.value,
@@ -880,13 +880,13 @@
                             }
                         });
                         
-                        console.log('✅ AHTR Chart created successfully');
+                        console.log('AHTR Chart created successfully');
                         showSuccess('AHTR Chart created successfully');
                     } else {
                         throw new Error(result.message || 'Failed to generate AHTR chart data');
                     }
                 } catch (error) {
-                    console.error('❌ Error creating AHTR chart:', error);
+                    console.error('Error creating AHTR chart:', error);
                     if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
                     showError(`Error creating AHTR chart: ${error.message}`);
                 } finally {

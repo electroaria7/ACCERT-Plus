@@ -42,7 +42,7 @@
     </style>
 </head>
 <body>
-    <h1>🔧 Debug MSBR Charts</h1>
+    <h1>Debug MSBR Charts</h1>
     
     <div class="section">
         <h3>Step 1: Load Test Data</h3>
@@ -55,7 +55,7 @@
         <button id="chartBtn">Show Charts</button>
         <button id="testAPI">Test API Directly</button>
         <div id="chartContainer" style="display: none;">
-            <h4>📊 Chart Container</h4>
+            <h4>Chart Container</h4>
             <p>This container should appear when you click "Show Charts"</p>
             
             <div style="margin: 20px 0;">
@@ -86,7 +86,7 @@
     </div>
     
     <div class="section">
-        <h3>🔍 Debug Info</h3>
+        <h3>Debug Info</h3>
         <div id="debugInfo">
             <p>Open browser console (F12) to see detailed logs</p>
         </div>
@@ -94,7 +94,7 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            console.log('🔧 Debug MSBR Charts - DOM Loaded');
+            console.log('Debug MSBR Charts - DOM Loaded');
             
             // Elements
             const loadTestData = document.getElementById('loadTestData');
@@ -148,13 +148,13 @@
             function updateDebugInfo(message) {
                 const timestamp = new Date().toLocaleTimeString();
                 debugInfo.innerHTML += `<p>[${timestamp}] ${message}</p>`;
-                console.log(`🔧 ${message}`);
+                console.log(`${message}`);
             }
             
             // Load test data
             loadTestData.addEventListener('click', function() {
                 tableData = [...testData];
-                dataStatus.textContent = `✅ Loaded ${tableData.length} test items`;
+                dataStatus.textContent = `Loaded ${tableData.length} test items`;
                 loadTestData.classList.add('active');
                 updateDebugInfo(`Loaded ${tableData.length} test data items`);
             });
@@ -171,7 +171,7 @@
                     chartBtn.classList.add('active');
                     
                     if (tableData.length === 0) {
-                        updateDebugInfo('⚠️ No data available - load test data first!');
+                        updateDebugInfo('No data available - load test data first!');
                     }
                 } else {
                     updateDebugInfo('Hiding chart container...');
@@ -186,7 +186,7 @@
                 updateDebugInfo('Testing API directly...');
                 
                 if (tableData.length === 0) {
-                    updateDebugInfo('❌ No data loaded - loading test data first');
+                    updateDebugInfo('No data loaded - loading test data first');
                     tableData = [...testData];
                 }
                 
@@ -198,9 +198,9 @@
                         'category'
                     );
                     
-                    updateDebugInfo(`✅ API Response: ${JSON.stringify(result, null, 2)}`);
+                    updateDebugInfo(`API Response: ${JSON.stringify(result, null, 2)}`);
                 } catch (error) {
-                    updateDebugInfo(`❌ API Error: ${error.message}`);
+                    updateDebugInfo(`API Error: ${error.message}`);
                 }
             });
             
@@ -209,7 +209,7 @@
                 updateDebugInfo('Creating chart...');
                 
                 if (tableData.length === 0) {
-                    updateDebugInfo('❌ No data available for chart');
+                    updateDebugInfo('No data available for chart');
                     return;
                 }
                 
@@ -258,10 +258,10 @@
                             }
                         });
                         
-                        updateDebugInfo('✅ Chart created successfully!');
+                        updateDebugInfo('Chart created successfully!');
                     }
                 } catch (error) {
-                    updateDebugInfo(`❌ Chart creation error: ${error.message}`);
+                    updateDebugInfo(`Chart creation error: ${error.message}`);
                 }
             });
             

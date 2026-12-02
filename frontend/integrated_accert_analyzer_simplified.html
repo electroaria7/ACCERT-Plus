@@ -474,7 +474,7 @@
                         renderTable(filteredData);
                         
                         showSuccess(`Successfully loaded ${tableData.length} items from ${file.name}`);
-                        fileStatus.textContent = `✅ Successfully loaded ${tableData.length} items`;
+                        fileStatus.textContent = `Successfully loaded ${tableData.length} items`;
                         metricsSummary.style.display = 'grid';
                         outputSelector.style.display = 'block';
                     } else {
@@ -484,7 +484,7 @@
                 } catch (error) {
                     console.error('Error loading ACCERT file:', error);
                     showError(`Error loading file: ${error.message}`);
-                    fileStatus.textContent = `❌ Error loading file`;
+                    fileStatus.textContent = `Error loading file`;
                 } finally {
                     showLoading(false);
                 }

@@ -611,13 +611,6 @@
         }
         
         /* Add icons to metric cards */
-        .metrics-summary .metric-card:nth-child(1) .metric-value::before { content: "💰 "; } /* Total Cost */
-        .metrics-summary .metric-card:nth-child(2) .metric-value::before { content: "🏗️ "; } /* Materials */
-        .metrics-summary .metric-card:nth-child(3) .metric-value::before { content: "👷 "; } /* Labor */
-        .metrics-summary .metric-card:nth-child(4) .metric-value::before { content: "📊 "; } /* Items */
-        .metrics-summary .metric-card:nth-child(5) .metric-value::before { content: "⚡ "; } /* Electrical */
-        .metrics-summary .metric-card:nth-child(6) .metric-value::before { content: "🔥 "; } /* Thermal */
-        .metrics-summary .metric-card:nth-child(7) .metric-value::before { content: "💲 "; } /* Cost per kW */
         
 
         
@@ -786,7 +779,7 @@
     
     <!-- Error Log Display -->
     <div id="errorLog" class="error-log">
-        <div class="error-log-header">⚠️ Error Log</div>
+        <div class="error-log-header">Error Log</div>
         <div class="error-log-content" id="errorLogContent"></div>
     </div>
 
@@ -2340,9 +2333,9 @@
                             leafToggleBtn.textContent = 'Use All Accounts';
                         }
                         
-                        fileStatus.textContent = `✅ Successfully loaded ${tableData.length} items from ${file.name}`;
+                        fileStatus.textContent = `Successfully loaded ${tableData.length} items from ${file.name}`;
                     } catch (error) {
-                        fileStatus.textContent = `❌ Error loading file: ${error.message}`;
+                        fileStatus.textContent = `Error loading file: ${error.message}`;
                         logError('CSV Processing Error', {
                             fileName: file.name,
                             fileSize: file.size,

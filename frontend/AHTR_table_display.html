@@ -591,14 +591,6 @@
         }
         
         /* Add icons to metric cards */
-        .metrics-summary .metric-card:nth-child(1) .metric-value::before { content: "💰 "; }
-        .metrics-summary .metric-card:nth-child(2) .metric-value::before { content: "🏗️ "; }
-        .metrics-summary .metric-card:nth-child(3) .metric-value::before { content: "👷 "; }
-        .metrics-summary .metric-card:nth-child(4) .metric-value::before { content: "🏭 "; }
-        .metrics-summary .metric-card:nth-child(5) .metric-value::before { content: "📊 "; }
-        .metrics-summary .metric-card:nth-child(6) .metric-value::before { content: "⚡ "; }
-        .metrics-summary .metric-card:nth-child(7) .metric-value::before { content: "🔥 "; }
-        .metrics-summary .metric-card:nth-child(8) .metric-value::before { content: "💲 "; }
         
         /* Tooltip styling for cost breakdowns */
         .cost-tooltip {
@@ -2106,9 +2098,9 @@
                         hierarchicalData = buildHierarchicalStructure(tableData); // Build hierarchy after data is loaded
                         updateAccountSelector(); // Update account selector after hierarchy is built
                         
-                        fileStatus.textContent = `✅ Successfully loaded ${tableData.length} items from ${file.name}`;
+                        fileStatus.textContent = `Successfully loaded ${tableData.length} items from ${file.name}`;
                     } catch (error) {
-                        fileStatus.textContent = `❌ Error loading file: ${error.message}`;
+                        fileStatus.textContent = `Error loading file: ${error.message}`;
                     } finally {
                         // Hide loading indicator
                         loadingIndicator.classList.remove('active');
