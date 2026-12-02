@@ -1,0 +1,68 @@
+﻿project_id,capacity_mw,total_cost,cost_index,technology,currency,cost_scope,index_series
+Arkansas Nuclear 1,850,468892000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Arkansas Nuclear 2,912,812294000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Beaver Valley 1,852,883708000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Browns Ferry 1,1065,657872000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Browns Ferry 2,1065,493404000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Browns Ferry 3,1065,493404000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Brunswick 1,821,539650000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Brunswick 2,821,700647000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Byron 1,1120,1891608000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Byron 2,1120,1556548000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Callaway,1120,2253092000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Calvert Cliffs 1,845,858098000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Calvert Cliffs 2,845,574988000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Catawba 1,1145,1558099000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Cooper,778,791486000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Crystal River 3,825,712103000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Davis-Besse 1,906,1020690000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Diablo Canyon 1,1084,2817185000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Diablo Canyon 2,1106,1752767000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Donald C. Cook 1,1054,978601000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Duane Arnold,538,537893000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Edwin I. Hatch 1,777,714341000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Edwin I. Hatch 2,784,693055000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Fermi 2,1093,2842054000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Fort Calhoun 1,478,390795000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Grand Gulf 1,1250,2609000000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Indian Point 3,965,645442000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Joseph M. Farley 1,829,1098921000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Joseph M. Farley 2,829,922643000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Kewaunee,535,420274000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+LaSalle 1,1078,1441325000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+LaSalle 2,1078,942595000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Limerick 1,1055,2990034000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+McGuire 1,1180,975602000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+McGuire 2,1180,953535000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Millstone 2,870,703265000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+North Anna 1,907,1168619000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+North Anna 2,907,700519000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Palisades,805,317124000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Palo Verde 1,1270,3144500000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Palo Verde 2,1270,1721135000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Peach Bottom 2,1065,1065370000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Peach Bottom 3,1065,421094000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Perry 1,1205,2801589000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Rancho Seco,918,657901000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Salem 1,1090,1374381000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Salem 2,1115,1124493000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+San Onofre 2,1100,2511826000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+San Onofre 3,1100,1560930000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Sequoyah 1,1148,1172007000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Sequoyah 2,1148,958915000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Shoreham,820,3109526000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+St. Lucie 1,830,849302000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+St. Lucie 2,810,1409509000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Surry 1,788,571767000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Surry 2,788,328394000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Susquehanna 1,1050,1993771000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Susquehanna 2,1050,1708565000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Three Mile Island 1,819,757256000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Three Mile Island 2,906,966834000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Trojan,1130,860040000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Virgil Summer 1,900,1282782000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Waterford 3,1164,2481863000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Wolf Creek 1,1150,2130092000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+WPPSS 2,1100,3011540000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Zion 1,1040,577032000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
+Zion 2,1040,565119000,1,US commercial LWR,USD,Realized overnight construction cost excluding AFUDC,EIA-0485 constant 1982 USD
