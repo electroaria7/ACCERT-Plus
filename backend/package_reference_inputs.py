@@ -24,6 +24,8 @@ def package(output):
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as bundle:
         for name, content in members:
             info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+            # ZipInfo records the build platform; pin it so every OS writes the same archive metadata.
+            info.create_system = 0
             bundle.writestr(info, content, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
     print(f"Packaged {len(members)} verified files with portable paths: {output.name}")
 

@@ -54,7 +54,7 @@ def verify(base_url, output):
             print(f"{'PASS' if item['passed'] else 'FAIL'} {dataset['file']}: {analysis['totals']['Total']:,} USD ({dataset['price_year']}); scenario HTTP {scenario.status_code}")
     report["passed"] = all(item["passed"] for item in report["datasets"])
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\r\n")
     return report["passed"]
 
 

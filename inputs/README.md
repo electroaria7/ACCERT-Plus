@@ -39,7 +39,7 @@ Account,Account Description,Factory Cost,Site Labor Cost,Site Material Cost,Tota
 
 ## 비용 범위와 원자료
 
-- **MSBR:** [ORNL-4541, Appendix D, Table D.1](https://www.osti.gov/servlets/purl/4030941), 인쇄 177–180쪽. 1970년 1월 가격, 계정 21–26의 예비비·예비품 반영 전 직접비입니다. 토지·간접비·금융비용을 제외합니다. 원문의 천 달러 단위는 달러로 변환했습니다. 계정 오기 225.3→226.3 및 터빈 계측·제어의 누락 계정 236을 원문에 맞췄습니다.
+- **MSBR:** [ORNL-4541, Appendix D, Table D.1](https://www.osti.gov/servlets/purl/4030941), 인쇄 177–180쪽. 1970년 1월 가격, 계정 21–26의 예비비·예비품 반영 전 직접비입니다. 토지·간접비·금융비용을 제외합니다. 원문의 천 달러 단위는 달러로 변환했습니다. 계정 오기 225.3→226.3 및 터빈 계측·제어의 누락 계정 236을 원문에 맞췄습니다. 행 배치는 첨부 CSV를 따랐습니다. 원문에서 별도의 소계 행으로 제시된 금액은 해당 상위 계정 행(21, 22, 221, 222, 224, 225, 226, 23, 234, 235, 24, 25)에 옮겨 적었고, 계정 218·231의 소계 행에는 계정 번호를 붙였습니다. 계정 212와 26의 소계는 계정 번호 없이 별도 행(`,Subtotal for account 212`, `,Subtotal for account 26`)으로 두었습니다. 입력 파일에서는 `218,Subtotal for account 218` 행이 218A–218D 앞에 있으나, 연구 전사본에서는 소계가 218D 뒤에 옵니다. 계정 231의 행 이름은 입력 파일에서 `Subtotal account 231`이고, 연구 전사본에서는 `Subtotal for account 231`입니다. 옮겨 적은 금액은 원문 소계와 같습니다.
 - **AHTR / PWR12 BE:** [ORNL/TM-2011/364](https://info.ornl.gov/sites/publications/files/Pub32466.pdf), Table 49 및 상세 Tables 8–47. 2011년 가격의 직접비이며 간접비·예비비·시뮬레이터·초기 연료를 포함하지 않습니다. AHTR 수치는 보고서의 예시적 설계 조정치로, 합계 검증 통과가 실제 건설비 추정의 타당성을 보증하지 않습니다. BE는 better experience입니다. 계정 233은 응축 계통, 234는 급수 가열 계통입니다.
 - **MHTGR-SC:** [DOE-HTGR-90365 Rev. 0, Table 3-13(c)](https://digital.library.unt.edu/ark:/67531/metadc1396066/m2/1/high_res_d/10198837.pdf), 인쇄 3-32쪽 / PDF 100쪽. 1992년 1월 가격의 Target/NOAK 직접비 계정 20–26으로 토지를 포함합니다. 간접비·예비비·건설 중 이자를 제외합니다. 백만 달러를 달러로 변환했습니다. 원문 내 순출력 692/693 MWe 차이 때문에 출력은 지정하지 않았습니다.
 
@@ -58,6 +58,8 @@ Account,Account Description,Factory Cost,Site Labor Cost,Site Material Cost,Tota
 
 2026-10-14 실행 결과: **Python 91개 통과(새 입력 관련 19개 포함), JavaScript 14개 통과**. 여섯 파일 모두 실제 HTTP 서버에서 업로드·지표·차트·동일 조건 시나리오를 확인했습니다. 일반 입력 5개는 `HTTP 200`, 오류 사례 1개는 예상한 `HTTP 400`으로 통과했습니다. 원본 열 구성, 누락값과 0 구별, 실제 프런트엔드 CSV 내보내기 후 재업로드의 행·합계·검증 상태 보존도 확인했습니다.
 
+2026-11-12(현지 시각, UTC 기준 2026-11-13) 재확인: 현재 코드에서 Python·JavaScript 자동 테스트가 모두 통과했고, 여섯 파일을 실제 HTTP 서버에 다시 올려 같은 금액과 상태(일반 입력 5개 `HTTP 200`, 오류 사례 1개 `HTTP 400`)를 확인했습니다. [test_results.json](test_results.json)은 이 재확인 결과입니다. 위 테스트 개수는 2026-10-14 당시 기록이며, 개수는 코드와 함께 바뀌므로 아래 명령의 출력이 기준입니다.
+
 테스트 중 `Total direct costs`가 비용 행으로 더해져 합계가 두 배가 되는 파서 문제를 수정했습니다. 원문 계정 233·234의 하위 분류도 설명에 맞게 처리하도록 수정했습니다.
 
 브라우저 미리보기의 열기·이동·화면 조회가 반복 실패하여 실제 화면 조작 검증은 완료하지 못했습니다. API 및 JavaScript 자동 검증 결과는 위와 같습니다.
@@ -75,5 +77,9 @@ node --test frontend/tests/api-client.test.cjs frontend/tests/cost-models.test.c
 .\.venv\Scripts\python.exe -m uvicorn backend.api_server:app --host 127.0.0.1 --port 8001
 .\.venv\Scripts\python.exe backend/verify_reference_inputs.py --base-url http://127.0.0.1:8001
 ```
+
+검증 스크립트는 결과를 기본적으로 Git이 추적하지 않는 `outputs/test_results.json`에 씁니다. 게시된 `test_results.json`을 바꾸려면 `--output inputs/test_results.json`을 지정하고, 이어서 `SHA256SUMS.txt`와 ZIP을 다시 만들어야 합니다.
+
+파일 무결성은 이 폴더에서 `sha256sum -c SHA256SUMS.txt`로 확인할 수 있습니다. `SHA256SUMS.txt`는 BOM 없는 UTF-8입니다.
 
 이 입력들은 비용 계정 분석 및 참조 시나리오용입니다. 독립 프로젝트 실적에 대한 통계 학습, LCOE 또는 투자수익률 검증 데이터는 아닙니다.
