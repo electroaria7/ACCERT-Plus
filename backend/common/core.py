@@ -5,7 +5,7 @@ Combines utilities, data processors, hierarchy builders, and calculators.
 
 from typing import List, Dict, Any, Tuple, Union
 import re
-from .cost_data import CSVProcessor
+from .cost_data import CSVProcessor, categorize, subcategory
 from .analysis import CostCalculator, GroupingEngine, HierarchyBuilder, ChartDataGenerator
 
 
@@ -58,82 +58,12 @@ def get_display_unit(values: List[Union[float, int]]) -> str:
 
 def categorize_account(account_no: str) -> str:
     """Categorize an account number based on ACCERT classification system"""
-    if not account_no:
-        return 'Other'
-
-    account_str = str(account_no)
-
-    if account_str.startswith('20'):
-        return 'Land and Structures'
-    elif account_str.startswith('21'):
-        return 'Structures and Site Facilities'
-    elif account_str.startswith('22'):
-        return 'Reactor Plant Equipment'
-    elif account_str.startswith('23'):
-        return 'Turbine Plant Equipment'
-    elif account_str.startswith('24'):
-        return 'Electrical Plant Equipment'
-    elif account_str.startswith('25'):
-        return 'Miscellaneous Plant Equipment'
-    elif account_str.startswith('26'):
-        return 'Special Materials'
-    elif account_str.startswith('91'):
-        return 'Indirect Costs'
-    elif account_str.startswith('92'):
-        return 'Engineering and Home Office'
-    elif account_str.startswith('93'):
-        return 'Insurance and Taxes'
-    elif account_str.startswith('94'):
-        return 'Interest During Construction'
-    else:
-        return 'Other'
+    return categorize(account_no)
 
 
 def create_subcategory(account_no: str, item: str = "") -> str:
     """Create subcategory based on account number and item description"""
-    if not account_no:
-        return 'Other'
-
-    account_str = str(account_no)
-
-    subcategory_map = {
-        '211': 'Site Improvement',
-        '212': 'Reactor Building',
-        '213': 'Turbine Building',
-        '214': 'Intake and Discharge',
-        '218': 'Auxiliary Buildings',
-        '219': 'Heat Rejection Stack',
-        '221': 'Reactor Equipment',
-        '222': 'Main Heat Transfer',
-        '224': 'Radioactive Waste',
-        '225': 'Nuclear Fuel Storage',
-        '226': 'Other Reactor Equipment',
-        '227': 'Instruments and Controls',
-        '231': 'Turbine Plant',
-        '232': 'Condensing Water',
-        '233': 'Condensers',
-        '234': 'Feedwater Heating',
-        '235': 'Other Turbine Equipment',
-        '236': 'Turbine Instruments',
-        '241': 'Switchgear',
-        '242': 'Station Service',
-        '243': 'Switchboards',
-        '244': 'Protective Equipment',
-        '245': 'Electric Structures',
-        '246': 'Wiring',
-        '251': 'Turbine Plant Hoists',
-        '252': 'Air and Water Services',
-        '253': 'Communications',
-        '254': 'Furnishing and Fixtures',
-        '264': 'Coolant Salt Inventory',
-        '265': 'Miscellaneous Materials'
-    }
-
-    for prefix, subcategory in subcategory_map.items():
-        if account_str.startswith(prefix):
-            return subcategory
-
-    return 'General'
+    return subcategory(account_no, item) if account_no else 'Other'
 
 
 def get_account_level(account_no):
@@ -331,9 +261,3 @@ def validate_file_content(content: str, file_type: str) -> Dict[str, Any]:
         result['message'] = f'Valid ACCERT output file with approximately {data_lines} data rows'
 
     return result
-
-
-# ----------------------------------------
-# Calculation engine (from calculation_engine)
-# ----------------------------------------
-

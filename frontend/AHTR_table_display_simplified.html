@@ -663,8 +663,8 @@
                 leafToggleBtn.classList.toggle('active');
                 
                 if (tableData.length > 0) {
-                    await updateMetrics();
-                    if (document.getElementById('chartContainer').style.display !== 'none') await createChart();
+                    // A chart success message must not replace a metrics error.
+                    if (await updateMetrics() && document.getElementById('chartContainer').style.display !== 'none') await createChart();
                 }
             });
 
@@ -728,7 +728,9 @@
 
             // Download functionality
             downloadBtn.addEventListener('click', function() {
-                AccertUtils.downloadCSV(filteredData, 'ahtr');
+                // Export every loaded row: a search-filtered subset would re-import as a different, apparently reconciled dataset.
+                if (tableData.length === 0) return;
+                AccertUtils.downloadCSV(tableData, 'ahtr');
             });
 
             // Print functionality

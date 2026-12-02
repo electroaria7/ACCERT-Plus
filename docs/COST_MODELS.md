@@ -36,6 +36,25 @@ case-insensitive, in this order:
 Subtotals and source totals are never added to the detail sum. An explicit Row
 Type column overrides this inference and suppresses the warning.
 
+Numbered rows keep their account role, with one exception. A numbered leaf whose
+whole item is one of the whole-estimate labels above (for example `99, Total
+direct cost`) is treated as the source total when the file has other cost rows,
+and raises a `CODED_TOTAL_ROW` warning; set its Row Type to `account` to keep it
+as a cost item. Per-account totals carried on numbered rows, such as `21, Total
+for account 21`, remain cost items.
+
+Reported parent and subtotal amounts are compared with the detail that is
+actually summed. A priced parent account, or a `subtotal for account N` row,
+whose amount differs from the retained detail beneath it by more than one
+currency unit per retained row raises a non-blocking `PARENT_TOTAL_MISMATCH`
+warning that gives both amounts. Sums always use the detail, so a partly
+itemized account is reported rather than silently under-counted. The check is
+skipped where a detail amount is missing; that case is already blocked.
+
+Account numbers need at least two digits and at most one dot, with an optional
+letter suffix (`21`, `211A`, `222.11`). Other identifiers reject the file with
+the row number.
+
 The input-analysis table displays 100 rows per page without dropping rows from
 calculations or exports. Repeated parser warnings retain exact code counts and
 at most 100 individual messages plus a summary. Unknown component totals are
@@ -50,8 +69,8 @@ stay nested even though subtotal costs are excluded from detail selection.
 
 Money is parsed and summed with Decimal. JSON uses numbers and retains null for
 missing components. Source-total differences, component differences and input
-counts are returned. Whole-dollar source-total reconciliation allows one source
-unit per included detail; component reconciliation allows the larger of one
+counts are returned. Whole-dollar source-total reconciliation allows one
+currency unit per included detail row; component reconciliation allows the larger of one
 unit per component or one part per million of reported cost. All differences
 and tolerances are visible. Large discrepancies block a reference estimate;
 the engine does not replace an inconsistent source total with a fabricated tie.

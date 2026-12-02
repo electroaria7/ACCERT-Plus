@@ -260,3 +260,99 @@ def test_quoted_multiline_total_direct_construction_cost_is_source_total():
     text = HEADER + f'211,A,60,40,100\n212,B,30,20,50\n,"{label}",90,60,150\n'
     result = CSVProcessor.process_csv_with_diagnostics(text, "msbr")
     assert [r for r in result["data"] if r["Item"].startswith("Total direct construction")][0]["Row Type"] == "source_total"
+
+
+def _codes(result, code):
+    return [w for w in result["warnings"] if w["code"] == code]
+
+
+def test_numbered_leaf_labelled_as_estimate_total_is_a_control_not_a_cost_item():
+    result = CSVProcessor.process_csv_with_diagnostics(HEADER + "211,A,60,40,100\n212,B,30,20,50\n99,Total direct cost,90,60,150\n", "msbr")
+    rows = result["data"]
+    assert rows[2]["Row Type"] == "source_total"
+    assert [w["line"] for w in _codes(result, "CODED_TOTAL_ROW")] == [4]
+    analysis = analyze_cost_data(rows)
+    assert analysis["totals"]["Total"] == 150
+    assert [c["matched"] for c in analysis["controls"]] == [True]
+    assert analysis["prediction_ready"]
+    # A total that disagrees with the detail blocks prediction instead of doubling it.
+    rows = CSVProcessor.process_csv_data(HEADER + "211,A,60,40,100\n99,Grand total,90,60,150\n", "msbr")
+    analysis = analyze_cost_data(rows)
+    assert analysis["totals"]["Total"] == 100
+    assert [i["code"] for i in analysis["blocking_issues"]] == ["SOURCE_TOTAL_MISMATCH"]
+
+
+def test_numbered_total_labels_that_are_cost_items_stay_cost_items():
+    # An explicit Row Type wins.
+    result = CSVProcessor.process_csv_with_diagnostics(
+        "Account No.,Item,Materials,Labor,Total,Row Type\n211,A,60,40,100,\n99,Total direct cost,90,60,150,account\n", "msbr")
+    assert result["data"][1]["Row Type"] == "account"
+    assert CostCalculator.calculate_totals(result["data"])["total_cost"] == 250
+    assert not _codes(result, "CODED_TOTAL_ROW")
+    # A total-only file has nothing else to reconcile against.
+    result = CSVProcessor.process_csv_with_diagnostics(HEADER + "20,Total direct cost,,,150\n", "msbr")
+    assert result["data"][0]["Row Type"] == "account"
+    assert CostCalculator.calculate_totals(result["data"])["total_cost"] == 150
+    # Per-account totals carried on numbered rows are the account amounts.
+    result = CSVProcessor.process_csv_with_diagnostics(HEADER + "21,Total for account 21,60,40,100\n22,Total for account 22,30,20,50\n", "msbr")
+    assert [r["Row Type"] for r in result["data"]] == ["account", "account"]
+    assert CostCalculator.calculate_totals(result["data"])["total_cost"] == 150
+    assert not result["warnings"]
+
+
+def test_parent_and_subtotal_amounts_that_disagree_with_retained_detail_are_reported():
+    result = CSVProcessor.process_csv_with_diagnostics(HEADER + "22,Parent,,,100\n221,Child,,,30\n,Subtotal for account 22,,,100\n", "msbr")
+    mismatches = _codes(result, "PARENT_TOTAL_MISMATCH")
+    assert [(w["line"], w["account"], w["reported_total"], w["detail_total"], w["difference"]) for w in mismatches] == [
+        (2, "22", 100, 30, 70), (4, "22", 100, 30, 70)]
+    analysis = analyze_cost_data(result["data"])
+    assert analysis["totals"]["Total"] == 30
+    assert analysis["prediction_ready"]
+    # Unnumbered detail is additive, and one currency unit per retained row is rounding.
+    for parent, expected in [(160, 0), (163, 0), (164, 1)]:
+        result = CSVProcessor.process_csv_with_diagnostics(HEADER + f"21,Parent,,,{parent}\n211,A,60,40,100\n,Extra,6,4,10\n212,B,30,20,50\n", "msbr")
+        assert len(_codes(result, "PARENT_TOTAL_MISMATCH")) == expected, parent
+    # A missing detail amount is reported as missing, not as a parent discrepancy.
+    result = CSVProcessor.process_csv_with_diagnostics(HEADER + "21,Parent,,,150\n211,A,60,40,100\n212,B,,,\n", "msbr")
+    assert not _codes(result, "PARENT_TOTAL_MISMATCH")
+    # A subtotal row for a priced leaf is compared with that leaf plus its unnumbered detail.
+    result = CSVProcessor.process_csv_with_diagnostics(HEADER + "211,A,60,40,100\n,Extra,6,4,10\n,Subtotal for account 211,,,110\n212,B,,,50\n", "msbr")
+    assert not _codes(result, "PARENT_TOTAL_MISMATCH")
+    result = CSVProcessor.process_csv_with_diagnostics(HEADER + "211,A,60,40,100\n,Extra,6,4,10\n,Subtotal for account 211,,,100\n212,B,,,50\n", "msbr")
+    assert [(w["account"], w["reported_total"], w["detail_total"]) for w in _codes(result, "PARENT_TOTAL_MISMATCH")] == [("211", 100, 110)]
+    # Control accounts keep their decimal and letter suffixes.
+    result = CSVProcessor.process_csv_with_diagnostics(HEADER + "212.1,X,1,1,2\n,Subtotal for account 212.1,,,2\n", "msbr")
+    assert [r["Control Account"] for r in result["data"] if r["Row Type"] == "subtotal"] == ["212.1"]
+
+
+def test_parent_check_finds_the_known_attachment_errors_and_none_in_delivered_inputs():
+    result = CSVProcessor.process_csv_with_diagnostics((FIXTURES / "MSBR.csv").read_text(encoding="utf-8"), "msbr")
+    # inputs/README.md: 225.3 belongs under 226 and account 236 was dropped from the attachment.
+    assert {w["account"] for w in _codes(result, "PARENT_TOTAL_MISMATCH") if abs(w["difference"]) > 10} == {"225", "226", "235"}
+    inputs = Path(__file__).resolve().parents[2] / "inputs"
+    for dataset in json.loads((inputs / "manifest.json").read_text(encoding="utf-8"))["datasets"]:
+        text = (inputs / dataset["path"]).read_text(encoding="utf-8-sig")
+        result = CSVProcessor.process_csv_with_diagnostics(text, dataset["data_type"])
+        assert not _codes(result, "PARENT_TOTAL_MISMATCH") and not _codes(result, "CODED_TOTAL_ROW"), dataset["file"]
+
+
+def test_unpriced_warning_survives_an_exported_row_type():
+    first = CSVProcessor.process_csv_with_diagnostics(HEADER + "211,A,60,40,100\n212,B,,,\n", "msbr")
+    again = CSVProcessor.process_csv_with_diagnostics(
+        "Account No.,Item,Materials,Labor,Total,Row Type\n211,A,60,40,100,account\n212,B,,,,unpriced\n", "msbr")
+    assert first["warning_counts"] == again["warning_counts"] == {"UNPRICED_ACCOUNT": 1}
+
+
+def test_blank_strings_in_posted_rows_are_missing_values_not_zero():
+    rows = [{"Account No.": "211", "Item": "A", "Row Type": "account", "Materials": "", "Labor": "", "Total": ""}]
+    analysis = CLIENT.post("/api/analyze-cost-data", json={"data": rows}).json()["analysis"]
+    assert [i["code"] for i in analysis["blocking_issues"]] == ["MISSING_TOTAL"]
+    assert not analysis["prediction_ready"]
+    assert analysis["missing_component_counts"] == {"Factory Cost": 1, "Materials": 1, "Labor": 1}
+    metrics = CLIENT.post("/api/calculate-metrics", json={"data": rows}).json()["metrics"]
+    assert metrics["missing_total_count"] == 1
+
+
+def test_percentages_reject_rows_that_are_not_objects():
+    response = CLIENT.post("/api/calculate-percentages", data={"account_no": "21", "item_data": "{}", "all_data": "[1, 2]"})
+    assert response.status_code == 400

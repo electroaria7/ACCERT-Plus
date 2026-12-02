@@ -1,0 +1,76 @@
+﻿Plant Name,Capacity MWe,Construction Start (MM/DD/YY),Commercial Operation (MM/DD/YY),Realized Cost Constant 1982 USD,Computed 1982 USD per kWe,Table 1 Printed 1982 USD per kWe,Cross-check,Cost Status,Plant Total Allocated To Units By EIA
+Arkansas Nuclear 1,850,11/01/68,12/04/74,468892000,551.64,551.64,match,realized,no
+Arkansas Nuclear 2,912,07/01/71,03/25/80,812294000,890.67,890.67,match,realized,no
+Beaver Valley 1,852,03/01/69,10/15/76,883708000,1037.22,1037.22,match,realized,no
+Beaver Valley 2,833,05/01/75,10/15/86,3079681000,3697.10,3697.10,match,90pct_complete_estimate,no
+Braidwood 1,1120,08/01/75,10/15/86,2045455000,1826.30,1826.30,match,90pct_complete_estimate,no
+Browns Ferry 1,1065,09/01/66,08/15/74,657872000,617.72,617.72,match,realized,yes
+Browns Ferry 2,1065,09/01/66,03/01/75,493404000,463.29,463.29,match,realized,yes
+Browns Ferry 3,1065,09/01/66,03/01/77,493404000,463.29,463.29,match,realized,yes
+Brunswick 1,821,09/01/69,03/01/77,539650000,657.31,657.31,match,realized,no
+Brunswick 2,821,09/01/69,11/01/75,700647000,853.41,853.41,match,realized,no
+Byron 1,1120,03/15/75,04/15/85,1891608000,1688.94,1688.94,match,realized,no
+Byron 2,1120,03/15/75,10/15/86,1556548000,1389.78,1398.77,source_discrepancy,realized,no
+Callaway,1120,08/15/75,06/15/85,2253092000,2011.69,2011.69,match,realized,no
+Calvert Cliffs 1,845,06/01/68,05/22/75,858098000,1015.50,1015.50,match,realized,no
+Calvert Cliffs 2,845,06/01/68,04/01/77,574988000,680.46,680.46,match,realized,no
+Catawba 1,1145,05/15/74,06/15/85,1558099000,1360.79,1360.79,match,realized,no
+Clinton 1,933,10/01/75,07/15/86,3048987000,3267.94,3267.94,match,90pct_complete_estimate,no
+Cooper,778,02/01/68,07/01/74,791486000,1017.33,1017.33,match,realized,no
+Crystal River 3,825,06/01/68,03/01/77,712103000,863.16,863.16,match,realized,no
+Davis-Besse 1,906,06/01/70,08/15/78,1020690000,1126.59,1126.59,match,realized,no
+Diablo Canyon 1,1084,06/01/68,04/15/85,2817185000,2598.88,2598.88,match,realized,no
+Diablo Canyon 2,1106,03/01/71,08/15/85,1752767000,1584.78,1584.78,match,realized,no
+Donald C. Cook 1,1054,09/01/68,08/23/75,978601000,928.46,928.46,match,realized,no
+Duane Arnold,538,10/01/69,02/01/75,537893000,999.80,999.80,match,realized,no
+Edwin I. Hatch 1,777,09/01/68,12/31/75,714341000,919.36,919.36,match,realized,no
+Edwin I. Hatch 2,784,11/01/71,09/05/79,693055000,884.00,884.00,match,realized,no
+Fermi 2,1093,07/15/70,06/15/85,2842054000,2600.23,2600.23,match,realized,no
+Fort Calhoun 1,478,02/01/68,09/15/73,390795000,817.56,817.56,match,realized,no
+Grand Gulf 1,1250,04/01/74,06/15/85,2609000000,2087.20,2087.20,match,realized,no
+Shearon Harris 1,900,01/01/74,09/15/86,3004815000,3338.68,3338.68,match,90pct_complete_estimate,no
+Hope Creek 1,1067,03/01/76,12/15/86,3454272000,3237.37,3237.37,match,90pct_complete_estimate,no
+Indian Point 3,965,09/01/67,08/30/76,645442000,668.85,668.85,match,realized,no
+Joseph M. Farley 1,829,08/01/70,12/01/77,1098921000,1325.60,1325.60,match,realized,no
+Joseph M. Farley 2,829,10/01/70,07/30/81,922643000,1112.96,1112.96,match,realized,no
+Kewaunee,535,12/01/67,06/16/74,420274000,785.56,785.56,match,realized,no
+LaSalle 1,1078,10/01/73,01/15/84,1441325000,1337.04,1337.04,match,realized,no
+LaSalle 2,1078,10/15/73,06/15/84,942595000,874.39,874.39,match,realized,no
+Limerick 1,1055,07/15/70,08/15/85,2990034000,2834.16,2834.16,match,realized,no
+McGuire 1,1180,01/01/71,12/01/81,975602000,826.78,826.78,match,realized,no
+McGuire 2,1180,12/15/71,03/15/84,953535000,808.08,808.08,match,realized,no
+Millstone 2,870,11/01/69,12/01/75,703265000,808.35,808.35,match,realized,no
+Millstone 3,1156,06/01/76,06/15/86,3003760000,2598.41,2598.41,match,90pct_complete_estimate,no
+Nine Mile Point 2,1099,06/01/75,10/15/86,3967476000,3610.08,3610.08,match,90pct_complete_estimate,no
+North Anna 1,907,06/01/69,06/06/78,1168619000,1288.44,1288.44,match,realized,no
+North Anna 2,907,07/15/69,12/14/80,700519000,772.35,772.35,match,realized,no
+Palisades,805,03/01/67,12/01/71,317124000,393.94,393.94,match,realized,no
+Palo Verde 1,1270,05/15/76,12/15/85,3144500000,2475.98,2475.98,match,realized,no
+Palo Verde 2,1270,05/15/76,04/15/86,1721135000,1355.22,1355.22,match,realized,no
+Peach Bottom 2,1065,02/01/67,07/01/74,1065370000,1000.35,1000.35,match,realized,no
+Peach Bottom 3,1065,02/01/67,12/01/74,421094000,395.39,395.39,match,realized,no
+Perry 1,1205,10/15/74,12/15/85,2801589000,2324.97,2324.97,match,realized,no
+Rancho Seco,918,03/01/69,04/18/75,657901000,716.67,716.67,match,realized,no
+River Bend 1,934,09/01/75,12/15/85,3073347000,3290.52,3290.52,match,90pct_complete_estimate,no
+Salem 1,1090,01/01/68,06/30/77,1374381000,1260.90,1260.90,match,realized,yes
+Salem 2,1115,01/01/68,10/13/81,1124493000,1008.51,1008.51,match,realized,yes
+San Onofre 2,1100,03/01/74,08/15/83,2511826000,2283.48,2283.48,match,realized,no
+San Onofre 3,1100,03/01/74,04/15/84,1560930000,1419.03,1419.03,match,realized,no
+Sequoyah 1,1148,05/01/69,07/15/81,1172007000,1020.91,1020.91,match,realized,yes
+Sequoyah 2,1148,05/15/69,06/15/82,958915000,835.29,835.29,match,realized,yes
+Shoreham,820,03/15/68,10/15/85,3109526000,3792.10,3792.10,match,realized,no
+St. Lucie 1,830,03/01/69,12/21/76,849302000,1023.26,1023.26,match,realized,no
+St. Lucie 2,810,06/15/76,08/15/83,1409509000,1740.13,1740.13,match,realized,no
+Surry 1,788,12/01/66,12/22/72,571767000,725.59,725.59,match,realized,no
+Surry 2,788,12/01/66,05/01/73,328394000,416.74,416.74,match,realized,no
+Susquehanna 1,1050,11/01/73,06/15/83,1993771000,1898.83,1898.83,match,realized,no
+Susquehanna 2,1050,11/15/73,02/15/85,1708565000,1627.20,1627.20,match,realized,no
+Three Mile Island 1,819,08/01/67,09/01/74,757256000,924.61,924.61,match,realized,no
+Three Mile Island 2,906,09/01/69,12/01/78,966834000,1067.15,1067.15,match,realized,no
+Trojan,1130,02/01/70,05/01/76,860040000,761.10,761.10,match,realized,no
+Virgil Summer 1,900,04/01/73,01/15/84,1282782000,1425.31,1425.31,match,realized,no
+Waterford 3,1164,12/15/71,06/15/85,2481863000,2132.18,2132.18,match,realized,no
+Wolf Creek 1,1150,01/15/77,08/15/85,2130092000,1852.25,1852.25,match,realized,no
+WPPSS 2,1100,08/15/72,12/15/84,3011540000,2737.76,2737.76,match,realized,no
+Zion 1,1040,02/01/68,10/02/73,577032000,554.84,554.84,match,realized,no
+Zion 2,1040,04/01/68,11/01/74,565119000,543.38,543.38,match,realized,no

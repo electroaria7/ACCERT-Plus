@@ -137,3 +137,17 @@ def test_delivered_zip_contents_match_repository_artifacts(archive, folder):
         assert set(bundle.namelist()) == expected | {"SHA256SUMS.txt"}
         for name in bundle.namelist():
             assert bundle.read(name) == (folder / name).read_bytes(), name
+
+
+def test_checksum_list_is_readable_by_standard_tools():
+    # A UTF-8 BOM makes `sha256sum -c` skip the first entry while still exiting 0.
+    assert not (INPUTS / "SHA256SUMS.txt").read_bytes().startswith(b"\xef\xbb\xbf")
+
+
+def test_rebuilt_input_zip_is_platform_independent(tmp_path):
+    from backend.package_reference_inputs import package
+    package(tmp_path / "rebuilt.zip")
+    with zipfile.ZipFile(tmp_path / "rebuilt.zip") as rebuilt, zipfile.ZipFile(INPUTS / "verified_input_files.zip") as published:
+        assert {member.create_system for member in rebuilt.infolist()} == {0}
+        assert [(m.filename, m.CRC, m.date_time, m.create_system, m.external_attr) for m in rebuilt.infolist()] == [
+            (m.filename, m.CRC, m.date_time, m.create_system, m.external_attr) for m in published.infolist()]

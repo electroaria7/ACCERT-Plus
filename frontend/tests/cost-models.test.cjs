@@ -163,3 +163,42 @@ test('failed recalculation hides the previous result rather than a false success
     app.get('lifecycleForm').emit('submit');await app.settle();
     assert.equal(app.get('lifecycleResult').hidden,true);assert.match(app.get('error').textContent,/Invalid capacity factor/);
 });
+test('a reference without a source total row is not reported as reconciled',async()=>{
+    const none=inputResponse();none.analysis.controls=[];
+    let app=boot({'/api/process-csv':none});await load(app);
+    assert.match(app.get('sourceWarnings').textContent,/No source total row was supplied/);
+    const warned=inputResponse();warned.analysis.controls=[];warned.warnings=[{message:'Row 3 looks odd'}];
+    app=boot({'/api/process-csv':warned});await load(app);
+    assert.match(app.get('sourceWarnings').textContent,/Row 3 looks odd/);
+    assert.match(app.get('sourceWarnings').textContent,/No source total row was supplied/);
+    const one=inputResponse();one.analysis.controls=[{matched:true}];
+    app=boot({'/api/process-csv':one});await load(app);
+    assert.match(app.get('sourceWarnings').textContent,/No source-total discrepancy detected/);
+});
+test('factory costs reported in an MSBR-layout file are shown, not folded into the remainder',async()=>{
+    const r=inputResponse();r.analysis.missing_component_counts={'Factory Cost':0,Materials:0,Labor:0};
+    let app=boot({'/api/process-csv':r});app.get('sourceType').value='msbr';await load(app);
+    assert.match(app.get('components').textContent,/Factory Cost.*100/);
+    assert.match(app.get('unallocated').textContent,/rounding: 0\./);
+    const plain=inputResponse();plain.analysis.totals['Factory Cost']=0;plain.analysis.totals.Total=50;plain.analysis.missing_component_counts={'Factory Cost':1,Materials:0,Labor:0};
+    app=boot({'/api/process-csv':plain});app.get('sourceType').value='msbr';await load(app);
+    assert.doesNotMatch(app.get('components').textContent,/Factory Cost/);
+});
+test('a partly reported component is labelled as a known amount in the scenario result',async()=>{
+    const r=inputResponse();r.analysis.cost_rows=3;r.analysis.missing_component_counts={'Factory Cost':1,Materials:0,Labor:0};
+    const estimate={reference_total:150,estimated_total:150,cost_per_kw:null,components:{'Factory Cost':80,Materials:30,Labor:20},unallocated_or_rounding_cost:20,sensitivity:[],validation:{message:'Assumption based'},scenario_range:null};
+    const app=boot({'/api/process-csv':r,'/api/estimate-scenario':{estimate}});await load(app);
+    app.get('scenarioForm').emit('submit');await app.settle();
+    assert.match(app.get('scenarioResult').textContent,/Factory Cost 80 known Materials 30 Labor 20 Unallocated/);
+});
+test('a result for inputs edited while the request was in flight is not shown',async()=>{
+    const estimate={reference_total:150,estimated_total:180,cost_per_kw:null,components:{'Factory Cost':120,Materials:36,Labor:24},validation:{message:'Assumption based'},sensitivity:[],scenario_range:null};
+    const app=boot({'/api/process-csv':inputResponse(),'/api/estimate-scenario':{estimate}});await load(app);
+    app.set('scenarioForm','currency','USD');
+    app.get('scenarioForm').emit('submit');app.get('scenarioForm').emit('input');await app.settle();
+    assert.equal(app.calls.length,2);
+    assert.equal(app.get('scenarioResult').hidden,true);
+    app.get('scenarioForm').emit('submit');await app.settle();
+    assert.equal(app.get('scenarioResult').hidden,false);
+    assert.match(app.get('scenarioResult').textContent,/180/);
+});

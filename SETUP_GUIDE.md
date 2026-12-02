@@ -39,7 +39,9 @@ this workflow.
 3. Confirm the cost scope, currency, price basis and electrical capacity from
    source documentation before using normalized cost/kW or a model.
 4. Download preserved CSV if needed. Parent, subtotal and source-total metadata
-   survive the round trip; missing prices remain missing.
+   survive the round trip; missing prices remain missing. The download always
+   contains every loaded row, including on the table pages when a search filter
+   is active, so a re-imported file reconciles like the original.
 
 The supplied MSBR file has a source TDC mismatch. Its unnumbered detail is now
 retained, but scenario estimation is blocked until its source scope is reconciled.
@@ -89,6 +91,7 @@ inputs/test_results.json` is passed explicitly, and that requires regenerating
 Git preserves these hashed files without newline conversion. CI runs the backend,
 data-integrity and frontend tests on pull requests and updates to main.
 Rebuild the input ZIP with `python -m backend.package_reference_inputs`; it
-checks the published file hashes and writes portable paths without changing CSVs.
+checks the published file hashes and writes portable paths and platform-independent
+archive metadata without changing CSVs.
 
 Original project: Daeho Chang, Argonne National Laboratory (2025).
