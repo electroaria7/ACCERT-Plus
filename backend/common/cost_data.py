@@ -8,6 +8,9 @@ from decimal import Decimal, InvalidOperation
 FIELDS = ("Factory Cost", "Materials", "Labor", "Total")
 CONTROL_TYPES = {"subtotal", "source_total", "heading"}
 MAX_ROWS = 100_000
+# Labels that name the whole-estimate total; section totals are deliberately not matched.
+GRAND_TOTAL = re.compile(r"\s*(?:grand\s+totals?|total\s+(?:direct\s+(?:construction\s+)?)?costs?)\s*(?::|\(.*\)|(?:before|excluding|including|excl\.?|incl\.?)\b.*)?\s*", re.I | re.S)
+BARE_TOTAL = re.compile(r"\s*totals?\s*:?\s*", re.I)
 
 
 def decimal_value(value):
@@ -31,6 +34,11 @@ def decimal_value(value):
     if not number.is_finite() or abs(number) > Decimal("1e18"):
         raise ValueError("Cost must be finite and no greater than 1e18 in magnitude")
     return -number if negative else number
+
+
+def is_missing(value):
+    """Null, or a blank/placeholder string in hand-built JSON; parsed rows already hold numbers or None."""
+    return value is None or (isinstance(value, str) and decimal_value(value) is None)
 
 
 def json_number(value):
@@ -190,7 +198,7 @@ class CSVProcessor:
             if len(warnings) < 100:
                 warnings.append(warning)
         last_account = ""
-        seen_ids = set()
+        seen_ids, explicit_roles = set(), set()
         try:
             for values in reader:
                 if not any(v.strip() for v in values):
@@ -213,15 +221,15 @@ class CSVProcessor:
                     except ValueError as exc:
                         raise ValueError(f"Row {line}, {field}: {exc}") from exc
                 ambiguous_total = False
-                control = re.search(r"subtotal\s+for\s+account\s+(\d+)", item, re.I)
+                control = re.search(r"subtotal\s+for\s+account\s+(\d{2,}(?:\.\d+)?[A-Za-z]*)", item, re.I)
                 role = "account" if account else "detail"
                 if control:
                     role = "subtotal"
-                elif not account and re.fullmatch(r"\s*(?:grand\s+totals?|total\s+(?:direct\s+(?:construction\s+)?)?costs?)\s*(?::|\(.*\)|(?:before|excluding|including|excl\.?|incl\.?)\b.*)?\s*", item, re.I | re.S):
+                elif not account and GRAND_TOTAL.fullmatch(item):
                     role = "source_total"
                 elif not account and re.search(r"\bsub[\s-]?totals?\b", item, re.I):
                     role = "subtotal"
-                elif not account and re.fullmatch(r"\s*totals?\s*:?\s*", item, re.I):
+                elif not account and BARE_TOTAL.fullmatch(item):
                     role = "source_total"
                 elif not account and re.search(r"\btotals?\b", item, re.I):
                     # Section totals such as "Total Indirect Costs" are not the whole-estimate total.
@@ -247,6 +255,8 @@ class CSVProcessor:
                 if row_id in seen_ids:
                     raise ValueError(f"Row {line}: duplicate Row ID")
                 seen_ids.add(row_id)
+                if read("Row Type"):
+                    explicit_roles.add(row_id)
                 source_line = read("Source Line")
                 if source_line and (not source_line.isdigit() or int(source_line) <= 0):
                     raise ValueError(f"Row {line}: invalid Source Line")
@@ -271,8 +281,50 @@ class CSVProcessor:
             account = row["Account No."]
             if row["Row Type"] == "heading" and account and account not in index.non_leaf and account not in contextual_parents:
                 row["Row Type"] = "unpriced"
+            if row["Row Type"] == "unpriced":
                 add_warning({"code": "UNPRICED_ACCOUNT", "line": row["Source Line"],
-                                 "message": f"Account {account} has no reported cost; it cannot be assumed free"})
+                                 "message": f"{'Account ' + account if account else 'Row ' + row['Row ID']} has no reported cost; it cannot be assumed free"})
+        # A numbered leaf labelled as the whole-estimate total is a control, not one more cost item.
+        cost_rows = [row for row in rows if row["Row Type"] in {"account", "detail", "unpriced"}]
+        coded_totals = [row for row in cost_rows if row["Row Type"] == "account" and row["Row ID"] not in explicit_roles
+                        and "total" in row["Item"].lower() and row["Account No."] not in index.non_leaf
+                        and (GRAND_TOTAL.fullmatch(row["Item"]) or BARE_TOTAL.fullmatch(row["Item"]))]
+        if len(coded_totals) < len(cost_rows):
+            for row in coded_totals:
+                row["Row Type"] = "source_total"
+                add_warning({"code": "CODED_TOTAL_ROW", "line": row["Source Line"],
+                             "message": f"Row {row['Source Line']}: account {row['Account No.']} {row['Item']!r} is labelled as the estimate total; "
+                                        "it is checked against the retained detail and excluded from sums. Set Row Type to account if it is a cost item"})
+        # Reported parent and subtotal amounts are never summed, so say when they disagree with the detail that is.
+        detail_sums = {}
+        for row in index.select():
+            anchor = row["Account No."] or row["Context Account"]
+            total = None if row["Total"] is None else Decimal(str(row["Total"]))
+            for ancestor in [anchor] + list(parent_candidates(anchor)):
+                entry = detail_sums.setdefault(ancestor, [Decimal(0), 0, False])
+                entry[1] += 1
+                if total is None:
+                    entry[2] = True
+                else:
+                    entry[0] += total
+        for row in rows:
+            account = row["Account No."]
+            if row["Row Type"] == "subtotal":
+                target = row["Control Account"]
+            else:
+                target = account if row["Row Type"] == "account" and account in index.non_leaf else None
+            entry = detail_sums.get(target)
+            if row["Total"] is None or not entry or entry[2]:
+                continue
+            reported = Decimal(str(row["Total"]))
+            difference = reported - entry[0]
+            # Same allowance as the source-total check: one currency unit per retained row.
+            if abs(difference) > entry[1]:
+                add_warning({"code": "PARENT_TOTAL_MISMATCH", "line": row["Source Line"], "account": target,
+                             "reported_total": json_number(reported), "detail_total": json_number(entry[0]),
+                             "difference": json_number(difference),
+                             "message": f"Row {row['Source Line']}: account {target} reports {json_number(reported):,} but its retained detail sums to "
+                                        f"{json_number(entry[0]):,} (difference {json_number(difference):,}); sums use the detail"})
         omitted = sum(warning_counts.values()) - len(warnings)
         if omitted:
             warnings.append({"code": "ADDITIONAL_WARNINGS", "message": f"{omitted} additional row warnings; all source rows remain preserved", "counts": warning_counts})
@@ -308,10 +360,6 @@ class AccountIndex:
             selected.append(row)
         return selected
 
-    def descendants(self, account):
-        return [row for code, row in self.by_account.items()
-                if account in parent_candidates(code)]
-
 
 def sum_field(rows, field):
     return sum((decimal_value(row.get(field)) or Decimal(0) for row in rows), Decimal(0))
@@ -323,9 +371,9 @@ def analyze_cost_data(rows):
     totals = {field: json_number(sum_field(selected, field)) for field in FIELDS}
     controls, blocking, component_checks = [], [], []
     for row in selected:
-        expected = FIELDS[:-1] if row.get("Source Type") == "ahtr" or row.get("Factory Cost") is not None else ("Materials", "Labor")
+        expected = FIELDS[:-1] if row.get("Source Type") == "ahtr" or not is_missing(row.get("Factory Cost")) else ("Materials", "Labor")
         reported = decimal_value(row.get("Total"))
-        if reported is None or any(row.get(field) is None for field in expected):
+        if reported is None or any(is_missing(row.get(field)) for field in expected):
             continue
         component_sum = sum((decimal_value(row[field]) for field in expected), Decimal(0))
         difference = reported - component_sum
@@ -339,7 +387,7 @@ def analyze_cost_data(rows):
                     f"Cost components do not reconcile for row {check['row']}", **check})
     computed = sum_field(selected, "Total")
     for row in rows:
-        if row.get("Row Type") != "source_total" or row.get("Total") is None:
+        if row.get("Row Type") != "source_total" or is_missing(row.get("Total")):
             continue
         source = decimal_value(row["Total"])
         difference = source - computed
@@ -353,11 +401,11 @@ def analyze_cost_data(rows):
         if not control["matched"]:
             blocking.append({"code": "SOURCE_TOTAL_MISMATCH", "message":
                 f"Source total differs from retained detail by {json_number(difference):,}. Resolve source scope before prediction.", **control})
-    missing_totals = [r.get("Row ID", r.get("Account No.")) for r in selected if r.get("Total") is None]
+    missing_totals = [r.get("Row ID", r.get("Account No.")) for r in selected if is_missing(r.get("Total"))]
     if missing_totals:
         blocking.append({"code": "MISSING_TOTAL", "message": "Selected cost rows have missing totals", "rows": missing_totals})
     return {"totals": totals, "input_rows": len(rows), "cost_rows": len(selected),
             "excluded_control_or_parent_rows": len(rows) - len(selected),
-            "missing_component_counts": {field: sum(r.get(field) is None for r in selected) for field in FIELDS[:-1]},
+            "missing_component_counts": {field: sum(is_missing(r.get(field)) for r in selected) for field in FIELDS[:-1]},
             "controls": controls, "component_checks": component_checks,
             "blocking_issues": blocking, "prediction_ready": not blocking}

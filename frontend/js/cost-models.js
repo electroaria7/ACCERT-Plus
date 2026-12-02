@@ -1,6 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     const api = new AccertPlusAPI();
-    const state = {rows: [], page: 0, type: 'msbr', records: [], analysis: null, results: {}};
+    const state = {rows: [], page: 0, type: 'msbr', records: [], analysis: null};
+    const edits = {};
     const get = id => document.getElementById(id);
     const money = value => value === null || value === undefined ? 'Not available' : Number(value).toLocaleString('en-US', {maximumFractionDigits: 2});
     const field = (form, name) => form.elements.namedItem(name);
@@ -36,7 +37,8 @@ document.addEventListener('DOMContentLoaded', () => {
     get('previousRows').addEventListener('click', () => { if (state.page > 0) {state.page--;renderSourceRows();} });
     get('nextRows').addEventListener('click', () => { if ((state.page+1)*100 < state.rows.length) {state.page++;renderSourceRows();} });
     for (const [formId, resultId] of [['scenarioForm','scenarioResult'], ['statisticalForm','statisticalResult'], ['lifecycleForm','lifecycleResult']]) {
-        get(formId).addEventListener('input', () => get(resultId).hidden = true);
+        // A response for inputs that were edited while it was in flight is discarded, not shown.
+        get(formId).addEventListener('input', () => { edits[formId] = (edits[formId] || 0) + 1; get(resultId).hidden = true; });
     }
     async function run(callback) {
         get('error').hidden = true;
@@ -86,8 +88,8 @@ document.addEventListener('DOMContentLoaded', () => {
             field(form, 'capital_cost_scope').value = ['total_project','direct_construction','custom'].includes(settings.cost_scope) ? settings.cost_scope : '';
             field(form, 'price_year').value = settings.target_year || '';
             field(form, 'electrical_output_mw').value = settings.target_capacity_mw || '';
+            edits.lifecycleForm = (edits.lifecycleForm || 0) + 1;
             get('lifecycleResult').hidden = true;
-            delete state.results.lifecycle;
             openPanel('lifecycle');
         });
         container.appendChild(button);
@@ -96,20 +98,27 @@ document.addEventListener('DOMContentLoaded', () => {
     get('inputForm').addEventListener('submit', event => {
         event.preventDefault();
         state.rows = []; state.analysis = null;
+        // A scenario still in flight was computed from the previous reference.
+        edits.scenarioForm = (edits.scenarioForm || 0) + 1;
         get('inputResults').hidden = true; get('scenarioResult').hidden = true;
         run(async () => {
             const type = get('sourceType').value;
             const response = await api.processCSV(get('sourceFile').files[0], type);
             state.rows = response.data; state.type = type; state.analysis = response.analysis;
             get('loadedSource').textContent = 'Loaded reference: ' + get('sourceFile').files[0].name + ' (' + type.toUpperCase() + ').';
-            delete state.results.scenario; get('scenarioResult').hidden = true;
+            get('scenarioResult').hidden = true;
             const a = response.analysis;
             get('referenceTotal').textContent = money(a.totals.Total);
             get('inputRows').textContent = a.input_rows; get('costRows').textContent = a.cost_rows;
-            get('sourceWarnings').textContent = AccertUtils.warningText(response) || 'No source-total discrepancy detected. This is an internal data check, not external cost-model validation.';
+            const warnings = AccertUtils.warningText(response);
+            get('sourceWarnings').textContent = a.controls?.length === 0
+                ? [warnings, 'No source total row was supplied, so the detail sum is not reconciled against a source total.'].filter(Boolean).join('\n')
+                : warnings || 'No source-total discrepancy detected. This is an internal data check, not external cost-model validation.';
             const bars = get('components'); bars.replaceChildren();
             let componentTotal = 0;
-            for (const key of type === 'ahtr' ? ['Factory Cost', 'Materials', 'Labor'] : ['Materials', 'Labor']) {
+            // An MSBR-layout file may still report factory costs; show them rather than folding them into the remainder.
+            const reportsFactory = type === 'ahtr' || (a.missing_component_counts?.['Factory Cost'] ?? a.cost_rows) < a.cost_rows;
+            for (const key of reportsFactory ? ['Factory Cost', 'Materials', 'Labor'] : ['Materials', 'Labor']) {
                 const amount = a.totals[key]; componentTotal += amount;
                 const missing = a.missing_component_counts?.[key] || 0;
                 const row = document.createElement('div'); row.className = 'bar-row';
@@ -136,8 +145,9 @@ document.addEventListener('DOMContentLoaded', () => {
             settings.component_multipliers = {'Factory Cost': settings.factory, Materials: settings.materials, Labor: settings.labor, Total: settings.unallocated};
             settings.sensitivity_fraction = settings.sensitivity_pct / 100;
             for (const key of ['factory','materials','labor','unallocated','sensitivity_pct']) delete settings[key];
+            const edit = edits.scenarioForm;
             const result = (await api.estimateScenario(state.rows, settings)).estimate;
-            state.results.scenario = {settings, result};
+            if (edit !== edits.scenarioForm) return;
             const box = get('scenarioResult'); box.replaceChildren(); box.hidden = false;
             metric(box, [['Reference cost', money(result.reference_total)], ['Scenario estimate', money(result.estimated_total)], ['Cost per kW', money(result.cost_per_kw)]]);
             paragraph(box, result.validation.message);
@@ -148,14 +158,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 paragraph(box, r.confidence_basis); paragraph(box, 'Source: ' + r.source);
                 table(box, ['Accuracy range caveat'], r.caveats.map(c => [c]));
             }
-            const unknown = key => state.analysis.missing_component_counts?.[key] === state.analysis.cost_rows;
-            table(box, ['Cost component', 'Estimated cost'], [...Object.entries(result.components).map(([k, v]) => [k, unknown(k) ? 'Not available' : v]), ['Unallocated cost / source rounding', result.unallocated_or_rounding_cost]]);
+            const missing = key => state.analysis.missing_component_counts?.[key] || 0;
+            const unknown = key => missing(key) === state.analysis.cost_rows;
+            table(box, ['Cost component', 'Estimated cost'], [...Object.entries(result.components).map(([k, v]) => [k, unknown(k) ? 'Not available' : missing(k) ? money(v) + ' known' : v]), ['Unallocated cost / source rounding', result.unallocated_or_rounding_cost]]);
             table(box, ['Driver varied', 'Low cost', 'High cost'], result.sensitivity.map(x => unknown(x.driver) ? [x.driver, 'Not available', 'Not available'] : [x.driver, x.low, x.high]));
             useConstructionCost(box, result, settings); saveResult(box, {settings, result}, 'scenario_estimate');
         });
     });
     get('trainingForm').addEventListener('submit', event => {
         state.records = []; get('statisticalResult').hidden = true;
+        edits.statisticalForm = (edits.statisticalForm || 0) + 1;
         get('trainingStatus').textContent = 'No project outcomes loaded.';
         event.preventDefault(); run(async () => {
             const result = await api.processTrainingCSV(get('trainingFile').files[0]);
@@ -169,8 +181,9 @@ document.addEventListener('DOMContentLoaded', () => {
         event.preventDefault(); run(async () => {
             if (state.records.length < 6) throw new Error('Load at least six independent project outcomes. Account rows are not training projects.');
             const settings = values(event.currentTarget);
+            const edit = edits.statisticalForm;
             const result = (await api.estimateStatistical(state.records, settings)).estimate;
-            state.results.statistical = {settings, result};
+            if (edit !== edits.statisticalForm) return;
             const box = get('statisticalResult'); box.replaceChildren(); box.hidden = false;
             metric(box, [['Estimated cost', money(result.estimated_total)], ['Validation MAPE', result.validation.mape_pct.toFixed(2) + '%'], ['Validation RMSE', money(result.validation.rmse)]]);
             paragraph(box, result.validation.message);
@@ -186,8 +199,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const settings = values(event.currentTarget);
             settings.construction_schedule = JSON.parse(settings.construction_schedule);
             for (const key of ['capacity_factor','discount_rate','annual_degradation','opex_escalation','price_escalation']) if (key in settings) settings[key] /= 100;
+            const edit = edits.lifecycleForm;
             const result = (await api.analyzeLifecycle(settings)).analysis;
-            state.results.lifecycle = {settings, result};
+            if (edit !== edits.lifecycleForm) return;
             const box = get('lifecycleResult'); box.replaceChildren(); box.hidden = false;
             metric(box, [['LCOE / MWh', money(result.lcoe_per_mwh)], ['NPV', money(result.npv)], ['IRR', result.irr === null ? 'Not unique / unavailable' : (result.irr * 100).toFixed(2) + '%']]);
             paragraph(box, result.validation.message);

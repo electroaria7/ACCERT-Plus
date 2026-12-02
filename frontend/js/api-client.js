@@ -112,12 +112,5 @@ window.AccertUtils = {
     warningText(result) {
         const messages = result.warnings || result.analysis?.blocking_issues || [];
         return messages.map(x => x.message).join('\n');
-    },
-    categorizeAccount(accountNo) {
-        const labels = {'20':'Land and Structures','21':'Structures and Site Facilities',
-            '22':'Reactor Plant Equipment','23':'Turbine Plant Equipment','24':'Electrical Plant Equipment',
-            '25':'Miscellaneous Plant Equipment','26':'Special Materials','91':'Indirect Costs',
-            '92':'Engineering and Home Office','93':'Insurance and Taxes','94':'Interest During Construction'};
-        return labels[String(accountNo || '').slice(0,2)] || 'Other';
     }
 };

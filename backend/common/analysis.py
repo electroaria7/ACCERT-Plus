@@ -1,6 +1,6 @@
 """Shared cost selection for metrics, groups, hierarchies and charts."""
 from decimal import Decimal
-from .cost_data import AccountIndex, CONTROL_TYPES, FIELDS, decimal_value, json_number, sum_field, account_level
+from .cost_data import AccountIndex, decimal_value, is_missing, json_number, sum_field, account_level
 
 
 class CostCalculator:
@@ -12,7 +12,7 @@ class CostCalculator:
                 "total_labor": json_number(sum_field(selected, "Labor")),
                 "total_factory": json_number(sum_field(selected, "Factory Cost")),
                 "item_count": len(selected), "accounts_used": len(selected), "input_rows": len(data),
-                "missing_total_count": sum(row.get("Total") is None for row in selected)}
+                "missing_total_count": sum(is_missing(row.get("Total")) for row in selected)}
 
     @staticmethod
     def calculate_cost_per_kw(total_cost, electrical_output_mw):
@@ -42,10 +42,6 @@ class CostCalculator:
 
 
 class HierarchyBuilder:
-    @staticmethod
-    def is_leaf_account(account_no, data):
-        return str(account_no) not in AccountIndex(data).non_leaf
-
     @staticmethod
     def get_leaf_accounts(data):
         return AccountIndex(data).select()
@@ -77,10 +73,6 @@ class HierarchyBuilder:
         # Coded subtotals remain structural parents, while selection excludes them.
         # Preserve source values; never add descendants to an already-reported total.
         return roots
-
-    @staticmethod
-    def build_accert_hierarchy(data):
-        return HierarchyBuilder.build_hierarchical_structure(data)
 
 
 class GroupingEngine:
@@ -134,12 +126,4 @@ class ChartDataGenerator:
                 "colors": [colors[i % len(colors)] for i in range(len(groups))],
                 "total": json_number(sum(groups.values(), Decimal(0))), "chart_type": chart_type,
                 "cost_type": cost_type, "group_by": group_by, "use_leaf_only": use_leaf_only,
-                "missing_value_count": sum(row.get(fields[cost_type]) is None for row in selected)}
-
-    @staticmethod
-    def prepare_chart_data(data, chart_by, cost_type, selected_categories=None):
-        # Compatibility adapter; one authoritative cost/selection implementation.
-        rows = data if not selected_categories or "all" in selected_categories else [r for r in data if r.get("Category") in selected_categories]
-        chart = ChartDataGenerator.generate_chart_data(rows, "bar", cost_type, chart_by)
-        return {**chart, "total_data": chart["data"], "datasets": [{"label": cost_type.title(), "data": chart["data"], "backgroundColor": chart["colors"]}],
-                "chart_info": {"grouping": chart_by, "cost_type": cost_type, "total_cost": chart["total"]}}
+                "missing_value_count": sum(is_missing(row.get(fields[cost_type])) for row in selected)}

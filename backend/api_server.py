@@ -206,8 +206,8 @@ def build_hierarchy(request: BuildHierarchyRequest):
 @app.post("/api/calculate-percentages")
 def calculate_percentages(account_no: str = Form(...), item_data: str = Form(...), all_data: str = Form(...)):
     item, rows = checked(json.loads, item_data), checked(json.loads, all_data)
-    if not isinstance(item, dict) or not isinstance(rows, list):
-        raise HTTPException(status_code=400, detail="Expected an item object and row array")
+    if not isinstance(item, dict) or not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+        raise HTTPException(status_code=400, detail="Expected an item object and an array of row objects")
     return {"status": "success", "percentages": checked(CostCalculator.calculate_account_percentages, account_no, item, rows)}
 
 

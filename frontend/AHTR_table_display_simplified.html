@@ -367,7 +367,7 @@
             <button id="hierarchicalGroupBtn">Hierarchical Group</button>
             <button id="chartBtn">Show Charts</button>
             <button id="leafToggleBtn">Use Leaf Accounts Only</button>
-            <button id="downloadBtn">Download as CSV</button>
+            <button id="downloadBtn" title="Exports every loaded row, even while a search filter is active">Download all rows (CSV)</button>
             <button id="printPdfBtn">Print to PDF</button>
         </div>
     </div>
@@ -663,8 +663,8 @@
                 leafToggleBtn.classList.toggle('active');
                 
                 if (tableData.length > 0) {
-                    await updateMetrics();
-                    if (document.getElementById('chartContainer').style.display !== 'none') await createChart();
+                    // A chart success message must not replace a metrics error.
+                    if (await updateMetrics() && document.getElementById('chartContainer').style.display !== 'none') await createChart();
                 }
             });
 
@@ -728,7 +728,9 @@
 
             // Download functionality
             downloadBtn.addEventListener('click', function() {
-                AccertUtils.downloadCSV(filteredData, 'ahtr');
+                // Export every loaded row: a search-filtered subset would re-import as a different, apparently reconciled dataset.
+                if (tableData.length === 0) return;
+                AccertUtils.downloadCSV(tableData, 'ahtr');
             });
 
             // Print functionality
